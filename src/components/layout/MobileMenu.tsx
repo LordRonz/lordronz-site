@@ -1,61 +1,50 @@
-import { AnimatePresence, m } from 'framer-motion';
+'use client';
 
-import ColorModeToggle from '@/components/ColorModeToggle';
-import { links } from '@/components/layout/Header/Header';
+import { X } from 'lucide-react';
+import { useEffect, useRef } from 'react';
+
 import NavigationItem from '@/components/NavigationItem';
 
-export type MobileMenuProps = {
-  isOpen: boolean;
-  theme?: string;
-  setTheme: (v: string) => void;
-};
+type MobileMenuProps = { links: { href: string; label: string }[] };
 
-const MobileMenu = ({ isOpen, theme, setTheme }: MobileMenuProps) => {
-  const navigationVariants = {
-    hidden: { opacity: 0, x: -50 },
-    visible: (custom: number) => ({
-      opacity: 1,
-      x: 0,
-      transition: { delay: custom },
-    }),
-  };
+export const MobileMenu = ({ links }: MobileMenuProps) => {
+  const drawer = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const desktop = window.matchMedia?.('(min-width: 48rem)');
+    const close = () => drawer.current?.hidePopover();
+    desktop?.addEventListener('change', close);
+    return () => desktop?.removeEventListener('change', close);
+  }, []);
 
   return (
-    <AnimatePresence>
-      {isOpen && (
-        <m.div
-          className='from-grey-200 dark:from-grey-900 fixed top-0 z-40 h-screen w-screen gap-12 bg-linear-to-b to-transparent p-4 backdrop-blur-xl transition-all delay-100 duration-700 ease-in-out md:hidden'
-          initial={{ opacity: 0, y: '-50%', x: 0 }}
-          animate={{ opacity: 1, y: 0, x: 0 }}
-          exit={{ opacity: 0, y: '-50%' }}
-          transition={{ duration: 0, delay: 0 }}
-        >
-          <ul className='align-center flex h-full flex-col justify-center gap-4 text-center'>
-            {links.map(({ href, label }, i) => (
-              <NavigationItem
-                href={href}
-                title={label}
-                key={href}
-                variants={navigationVariants}
-                initial='hidden'
-                animate='visible'
-                customDelay={4.5 + (i + 1) * 0.1}
-              />
-            ))}
-            <m.li
-              className='mt-12 flex justify-center'
-              variants={navigationVariants}
-              initial='hidden'
-              animate='visible'
-              custom={0.5 + (links.length + 1) * 0.1}
-            >
-              <ColorModeToggle value={theme} onChange={setTheme} />
-            </m.li>
-          </ul>
-        </m.div>
-      )}
-    </AnimatePresence>
+    <div
+      ref={drawer}
+      id='drawer-navigation'
+      aria-label='Mobile navigation'
+      className='mobile-navigation-drawer inset-y-0 left-0 z-99 m-0 h-dvh w-80 max-w-[calc(100vw-3.5rem)] overflow-y-auto border-0 bg-light p-6 text-dark shadow-2xl dark:bg-dark dark:text-light'
+      popover='auto'
+    >
+      <button
+        type='button'
+        aria-label='Close sidebar button'
+        className='absolute top-3 right-3 inline-flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-primary-300 dark:hover:bg-white/10'
+        popoverTarget='drawer-navigation'
+        popoverTargetAction='hide'
+      >
+        <X aria-hidden='true' />
+      </button>
+      <nav className='mt-12' aria-label='Mobile'>
+        <ul className='space-y-3 text-xl'>
+          {links.map((link) => (
+            <NavigationItem
+              key={link.href}
+              {...link}
+              onClick={() => drawer.current?.hidePopover()}
+            />
+          ))}
+        </ul>
+      </nav>
+    </div>
   );
 };
-
-export { MobileMenu };

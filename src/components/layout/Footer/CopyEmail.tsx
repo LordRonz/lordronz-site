@@ -1,56 +1,47 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { Check, Mail } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 const mail = 'me@aaronct.dev';
 
 const CopyEmail = () => {
-  const [copyStatus, setCopyStatus] = useState<string>(
-    'Click the mail logo to copy',
+  const [message, setMessage] = useState('');
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
   );
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => () => clearTimeout(timeoutRef.current), []);
 
   const handleCopy = async () => {
     try {
       await navigator.clipboard.writeText(mail);
-
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-
-      setCopyStatus('Copied to clipboard 😳');
-
-      timeoutRef.current = setTimeout(() => {
-        setCopyStatus('Click the mail logo to copy');
-      }, 1469);
-    } catch (err) {
-      console.error('Failed to copy:', err);
+      setMessage('Email copied');
+    } catch {
+      setMessage(mail);
     }
+    clearTimeout(timeoutRef.current);
+    timeoutRef.current = setTimeout(() => setMessage(''), 2500);
   };
 
   return (
     <button
       type='button'
       aria-label='Mail button'
-      title={copyStatus}
+      title={`Copy ${mail}`}
       onClick={handleCopy}
-      className='group inline-flex size-11 cursor-pointer items-center justify-center rounded-full align-middle focus:outline-hidden focus-visible:ring-3 focus-visible:ring-primary-300'
+      className='relative inline-flex size-10 cursor-pointer items-center justify-center rounded-full hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-primary-300 motion-safe:transition-colors sm:size-11 dark:hover:text-coral'
     >
-      <svg
-        aria-hidden='true'
-        className='my-auto h-7 w-7 align-middle text-gray-600 transition-colors duration-[160ms] group-hover:text-primary-300 dark:text-gray-300 dark:group-hover:text-primary-300'
-        fill='none'
-        stroke='currentColor'
-        strokeLinecap='round'
-        strokeLinejoin='round'
-        strokeWidth='2'
-        viewBox='0 0 24 24'
+      {message === 'Email copied' ? (
+        <Check aria-hidden='true' className='size-5' />
+      ) : (
+        <Mail aria-hidden='true' className='size-5' />
+      )}
+      <span
+        aria-live='polite'
+        className='absolute bottom-full left-0 rounded-md bg-dark px-3 py-1.5 whitespace-nowrap text-light empty:sr-only dark:bg-light dark:text-dark'
       >
-        <path d='M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z' />
-        <path d='m22 6-10 7L2 6' />
-      </svg>
-      <span className='sr-only' aria-live='polite'>
-        {copyStatus}: {mail}
+        {message}
       </span>
     </button>
   );

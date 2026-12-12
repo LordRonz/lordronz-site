@@ -1,109 +1,97 @@
-'use client';
+import { ArrowUpRight, CodeXml, FileText } from 'lucide-react';
 
-import buildUrl from 'cloudinary-build-url';
-import Image from 'next/image';
-import { FaCode } from 'react-icons/fa6';
-import { FiLink } from 'react-icons/fi';
-import { GrDocumentText } from 'react-icons/gr';
-import { useInView } from 'react-intersection-observer';
-
-import ButtonLink from '@/components/links/ButtonLink';
-import Marker from '@/components/Marker';
+import portrait from '@/assets/images/aaron.avif';
+import portraitSmall from '@/assets/images/aaron-small.avif';
+import UnstyledLink from '@/components/links/UnstyledLink';
 import TechStack from '@/components/TechStack';
-import { MainTitle } from '@/components/typography/MainTitle';
-import { CLOUDINARY_CLOUDNAME } from '@/constants/cloudinary';
 import { LINK_SHORTENER_URL } from '@/constants/env';
 import clsxm from '@/lib/clsxm';
 
-const AboutPage = () => {
-  const { ref, inView } = useInView({
-    triggerOnce: true,
-    rootMargin: '-10% 0px',
-  });
+const action =
+  'inline-flex min-h-12 items-center justify-center gap-2 rounded-[0.625rem] px-3 font-medium whitespace-nowrap focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-300 motion-safe:transition-colors max-sm:grow sm:gap-3 sm:px-6 lg:min-h-14 lg:text-lg';
 
-  const heroImageUrl = buildUrl('lordronz-site/main/memoji-thonking-airpods', {
-    cloud: {
-      cloudName: CLOUDINARY_CLOUDNAME,
-    },
-  });
-
-  return (
-    <>
-      <section className={clsxm('my-16 flex flex-col justify-center')}>
-        <article className='layout flex flex-col gap-y-6'>
-          <div className='flex items-center gap-x-3'>
-            <MainTitle
-              className='text-3xl md:text-5xl 2xl:text-6xl'
-              title="Hey, I'm Aaron Christopher"
-            />
-            <Image
-              width={96}
-              height={96}
-              src={heroImageUrl}
-              alt={'Me'}
-              title={'Me'}
-            />
-          </div>
-          <p
+const AboutPage = () => (
+  <div className='site-width tracking-normal'>
+    <section className='grid grid-cols-[1.5fr_1fr] items-center gap-y-6 py-10 sm:py-14 md:grid-cols-[1.25fr_1fr] md:gap-x-[3vw] lg:py-20 [@media(max-height:48rem)]:py-8'>
+      <h1 className='self-end text-[min(8.6vw,3.75rem)] leading-[1.03] font-extrabold tracking-[-0.025em] [word-spacing:0.04em] max-md:self-center md:text-[min(5.4vw,4.875rem)]'>
+        Hey, I'm{' '}
+        <span className='block text-primary-500 dark:text-coral'>
+          Aaron Christopher.
+        </span>
+      </h1>
+      <picture className='col-start-2 row-start-1 w-full max-w-[33rem] justify-self-end md:row-span-2'>
+        <source
+          media='(width < 48rem)'
+          srcSet={portraitSmall.src}
+          width={336}
+          height={387}
+        />
+        <img
+          src={portrait.src}
+          alt='Pixel art of Aaron with his laptop and a sleeping cat'
+          width={672}
+          height={774}
+          fetchPriority='high'
+          className='h-auto w-full'
+        />
+      </picture>
+      <div className='col-span-full self-start md:col-span-1'>
+        <div className='max-w-[57ch] space-y-4 text-base leading-[1.6] text-pretty text-zinc-700 sm:text-lg lg:space-y-5 xl:text-xl dark:text-zinc-300 [&_strong]:font-semibold [&_strong]:text-dark dark:[&_strong]:text-light'>
+          <p>
+            My background is in backend development and Linux systems
+            administration. I’ve built APIs with <strong>Go</strong> and{' '}
+            <strong>Node.js</strong>, deployed them with Docker, and used GitHub
+            Actions to automate releases.
+          </p>
+          <p>
+            At the Apple Developer Academy, I learned <strong>Swift</strong> and
+            went on to release apps on the App Store. I also build mobile
+            interfaces with React Native and web apps with React and TypeScript.
+          </p>
+          <p>
+            When a feature starts in Figma, I use MCP to give a coding agent
+            access to the design. Then I compare the running app with the
+            original, right down to the type sizes and spacing.
+          </p>
+        </div>
+        <div className='mt-7 flex flex-wrap gap-3 text-base sm:gap-4 lg:mt-8'>
+          <UnstyledLink
+            href={`${LINK_SHORTENER_URL}/academic_resume`}
             className={clsxm(
-              'my-4 max-w-4xl md:mt-2',
-              'md:text-lg 2xl:text-xl',
-              'tracking-wider',
+              action,
+              'bg-primary-500 font-semibold text-white hover:bg-primary-600 dark:bg-coral dark:text-dark dark:hover:bg-primary-200',
             )}
           >
-            I am a passionate <Marker>Programmer</Marker> who loves tinkering
-            with <Marker>Python</Marker> to automate my personal tasks. I have
-            extensive experience in <Marker>Backend Development</Marker>,
-            including working with <Marker>virtual machines</Marker>,{' '}
-            <Marker>Node.js</Marker>, using <Marker>NGINX</Marker> as a reverse
-            proxy, and deploying applications with <Marker>Docker</Marker>. I
-            have also honed my frontend skills by completing projects with{' '}
-            <Marker>Typescript</Marker>, <Marker>React</Marker>, and{' '}
-            <Marker>React Native</Marker>. My preferred databases are{' '}
-            <Marker>MongoDB</Marker>, <Marker>PostgreSQL</Marker>, and I have
-            recently started using <Marker>FaunaDB</Marker> as my{' '}
-            <Marker>Next.js</Marker>
-            database. I{"'"}m also comfortable working with SQL databases like{' '}
-            <Marker>MySQL</Marker>. I particularly enjoy using{' '}
-            <Marker>GitHub Action</Marker> for CI/CD tasks. Furthermore, my
-            college coursework has made me proficient in{' '}
-            <Marker>Linux SysAdmin</Marker>, and I use it as my daily operating
-            system. Recently, I had the privilege of enrolling in the Apple
-            Developer Academy as a member of an esteemed cohort dedicated to
-            mastering the art of app development within the Apple Ecosystem.{' '}
-            <Marker>Swift</Marker> has become one of my favorite languages, and
-            I have released several groundbreaking apps on the App Store.
-          </p>
-          <div className='flex gap-x-3'>
-            <ButtonLink href={`${LINK_SHORTENER_URL}/academic_resume`}>
-              <GrDocumentText className='mr-1' />
-              See My CV
-            </ButtonLink>
-            <ButtonLink href={LINK_SHORTENER_URL} variant='outline'>
-              <FiLink className='mr-1' />
-              My Bio Links
-            </ButtonLink>
-          </div>
-        </article>
-      </section>
-      <section
-        ref={ref}
-        className={clsxm(
-          'my-20 flex flex-col justify-center duration-1000',
-          'opacity-0',
-          inView && 'opacity-100',
-        )}
-      >
-        <article className='layout'>
-          <h2 className='mb-8 inline-flex items-center gap-x-2 text-2xl md:text-4xl 2xl:text-5xl'>
-            <FaCode />
-            Tech Stack
-          </h2>
-          <TechStack />
-        </article>
-      </section>
-    </>
-  );
-};
+            <FileText aria-hidden='true' className='size-[1.15em]' />
+            View my CV
+          </UnstyledLink>
+          <UnstyledLink
+            href={LINK_SHORTENER_URL}
+            className={clsxm(
+              action,
+              'group border border-zinc-400 hover:border-current hover:bg-black/5 dark:border-zinc-600 dark:hover:border-current dark:hover:bg-white/5',
+            )}
+          >
+            My links
+            <ArrowUpRight
+              aria-hidden='true'
+              className='size-[1.15em] motion-safe:transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5'
+            />
+          </UnstyledLink>
+        </div>
+      </div>
+    </section>
+    <section className='border-t border-zinc-300 py-10 sm:py-14 lg:py-16 dark:border-zinc-700'>
+      <h2 className='mb-7 flex items-center gap-3 text-3xl font-bold tracking-tight sm:mb-10 sm:text-4xl lg:text-[2.75rem]'>
+        <CodeXml
+          aria-hidden='true'
+          className='size-[1em] text-primary-500 dark:text-coral'
+        />
+        Tech Stack
+      </h2>
+      <TechStack />
+    </section>
+  </div>
+);
 
 export default AboutPage;

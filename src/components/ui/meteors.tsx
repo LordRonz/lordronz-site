@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from 'react';
 
-import clsxm from '@/lib/clsxm';
-
 interface MeteorsProps {
   number?: number;
 }
@@ -28,9 +26,7 @@ export const Meteors = ({ number = 15 }: MeteorsProps) => {
         // Meteor Head
         <span
           key={idx}
-          className={clsxm(
-            'pointer-events-none absolute left-1/2 top-1/2 size-0.5 rotate-[215deg] animate-meteor rounded-full bg-slate-500 shadow-[0_0_0_1px_#ffffff10]',
-          )}
+          className='pointer-events-none absolute top-1/2 left-1/2 size-0.5 rotate-[215deg] animate-meteor rounded-full bg-slate-500 shadow-[0_0_0_1px_#ffffff10] motion-reduce:hidden'
           style={style}
         >
           {/* Meteor Tail */}

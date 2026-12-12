@@ -29,27 +29,27 @@ describe('Home', () => {
     render(<Home />);
 
     const heading = await screen.findByRole('heading', {
-      name: /henlo there/i,
+      name: /hey, i’m aaron/i,
     });
 
     expect(heading).toBeInTheDocument();
   });
 
-  it('renders a paragraph with the correct text', async () => {
+  it('introduces Aaron’s development work and use of AI coding tools', async () => {
     render(<Home />);
 
     const paragraph = await screen.findByText(
-      /I am a passionate programmer and love tinkering with Python to automate my personal tasks. I possess extensive experience with backend technologies and system administration. Additionally, I have honed my skills through the development of various React and Swift projects./i,
+      /I build apps for the web and mobile/i,
     );
 
-    expect(paragraph).toBeInTheDocument();
+    expect(paragraph).toHaveTextContent(/AI coding tools/i);
   });
 
   it('can scroll', async () => {
     render(<Home />);
 
     const heading = await screen.findByRole('heading', {
-      name: /henlo there/i,
+      name: /hey, i’m aaron/i,
     });
 
     expect(heading).toBeInTheDocument();
@@ -63,7 +63,7 @@ describe('Home', () => {
     render(<Home />);
 
     const link = await screen.findByRole('link', {
-      name: /Link to GitHub repository/i,
+      name: /browse the code on github/i,
     });
 
     expect(link).toBeInTheDocument();

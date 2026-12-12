@@ -50,6 +50,40 @@
   }
 }
 
+@layer components {
+  .tech-stack details {
+    @apply border-b border-zinc-200 dark:border-zinc-800;
+  }
+
+  .tech-stack summary {
+    @apply flex min-h-14 cursor-pointer list-none items-center gap-4 rounded-xs py-3 text-base font-medium hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 motion-safe:transition-colors lg:min-h-16 lg:text-lg dark:hover:text-coral;
+  }
+
+  .tech-stack summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .tech-stack summary svg {
+    @apply size-6 shrink-0 fill-current text-zinc-600 lg:size-7 dark:text-zinc-300;
+  }
+
+  .tech-stack summary span {
+    @apply ml-auto w-5 text-center font-mono text-2xl leading-none font-normal text-zinc-500 motion-safe:transition-transform dark:text-zinc-400;
+  }
+
+  .tech-stack details[open] summary span {
+    @apply rotate-45 text-primary-500 dark:text-coral;
+  }
+
+  .tech-stack p {
+    @apply pb-5 text-base leading-relaxed text-pretty text-zinc-700 dark:text-zinc-300;
+  }
+
+  .tech-stack a {
+    @apply rounded-xs font-medium underline decoration-primary-300 underline-offset-4 hover:text-primary-500 dark:hover:text-coral;
+  }
+}
+
 @layer utilities {
   :root {
     /* Customize these variable */
@@ -108,6 +142,11 @@
     @apply mx-auto w-11/12;
   }
 
+  .site-width {
+    width: min(90%, 84rem);
+    margin-inline: auto;
+  }
+
   /* Class to adjust with sticky footer */
   .min-h-main {
     @apply min-h-[calc(100vh-56px)];
@@ -122,10 +161,6 @@
 
   .wave-once {
     animation: wave 2.25s 1.2s ease-in-out 1;
-  }
-
-  .hero-light-rail {
-    animation: hero-light-rail 900ms cubic-bezier(0.23, 1, 0.32, 1) both;
   }
 
   .marker-root .marker-highlight {
@@ -150,22 +185,9 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .hero-light-rail,
     .now-playing-bar,
     .wave-once {
       animation: none;
-    }
-  }
-
-  @keyframes hero-light-rail {
-    from {
-      background-position: 100% 0;
-      opacity: 0.35;
-    }
-
-    to {
-      background-position: 0 0;
-      opacity: 1;
     }
   }
 

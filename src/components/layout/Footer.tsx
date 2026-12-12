@@ -12,7 +12,6 @@ import {
 import UnstyledLink from '@/components/links/UnstyledLink';
 import NowPlaying from '@/components/NowPlaying';
 import { LINK_SHORTENER_URL } from '@/constants/env';
-import clsxm from '@/lib/clsxm';
 
 import CopyEmail from './Footer/CopyEmail';
 
@@ -61,43 +60,44 @@ const socials = [
   },
 ] as const;
 
-const Footer = () => {
-  return (
-    <footer className='mt-4 pb-8'>
-      <main className='layout flex flex-col items-center border-t border-zinc-200 pt-6 dark:border-zinc-800'>
-        <FooterLinks className='pb-4' />
-        <div className='flex justify-center'>
-          <NowPlaying />
-        </div>
-        <div className='flex flex-wrap justify-center gap-1'>
-          <div className='flex items-center justify-center'>
-            <CopyEmail />
-          </div>
-          {socials.map((social) => {
-            return (
-              <UnstyledLink
-                key={social.link}
-                aria-label={social.label}
-                title={social.label}
-                className='group inline-flex size-11 items-center justify-center rounded-full focus:outline-hidden focus-visible:ring-3 focus-visible:ring-primary-300'
-                href={social.link}
-              >
-                <social.icon
-                  aria-hidden='true'
-                  focusable='false'
-                  className='my-auto h-6 w-6 align-middle text-gray-600 transition-colors duration-[160ms] group-hover:text-primary-300 dark:text-gray-300 dark:group-hover:text-primary-300'
-                />
-              </UnstyledLink>
-            );
-          })}
-        </div>
-        <p className='mt-8 text-sm text-gray-600 dark:text-gray-300'>
-          &copy; {copyrightYear} Aaron Christopher
-        </p>
-      </main>
-    </footer>
-  );
-};
+const Footer = () => (
+  <footer className='site-width grid grid-cols-1 items-center justify-items-center gap-y-3 border-t border-zinc-300 pt-5 pb-8 font-mono text-sm tracking-tight text-zinc-600 min-[56rem]:grid-cols-[minmax(0,1fr)_auto] min-[56rem]:justify-items-start min-[56rem]:gap-x-6 min-[56rem]:gap-y-1 lg:pb-10 xl:gap-y-2 xl:pb-12 xl:text-base dark:border-zinc-700 dark:text-zinc-400'>
+    <p className='text-zinc-700 dark:text-zinc-300'>
+      &copy; {copyrightYear} Aaron Christopher
+    </p>
+    <div className='flex w-full max-w-sm min-w-0 items-center justify-between min-[56rem]:-mr-3 min-[56rem]:w-auto min-[56rem]:max-w-none min-[56rem]:justify-self-end lg:gap-2 xl:gap-3'>
+      <CopyEmail />
+      {socials.map((social) => (
+        <UnstyledLink
+          key={social.link}
+          aria-label={social.label}
+          title={social.label}
+          className='inline-flex size-10 items-center justify-center rounded-full hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-primary-300 motion-safe:transition-colors sm:size-11 dark:hover:text-coral'
+          href={social.link}
+        >
+          <social.icon
+            aria-hidden='true'
+            focusable='false'
+            className='size-5 xl:size-[1.375rem]'
+          />
+        </UnstyledLink>
+      ))}
+    </div>
+    <NowPlaying />
+    <div className='flex flex-wrap justify-center gap-x-5 gap-y-1 min-[56rem]:justify-self-end lg:gap-x-8'>
+      {footerLinks.map(({ href, text, tooltip }) => (
+        <UnstyledLink
+          key={href}
+          title={tooltip}
+          className='inline-flex min-h-8 items-center rounded-xs hover:text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 motion-safe:transition-colors dark:hover:text-light'
+          href={href}
+        >
+          {text}
+        </UnstyledLink>
+      ))}
+    </div>
+  </footer>
+);
 
 const footerLinks: { href: string; text: string; tooltip: string }[] = [
   {
@@ -126,27 +126,5 @@ const footerLinks: { href: string; text: string; tooltip: string }[] = [
     tooltip: 'Component collections by Aaron',
   },
 ];
-
-const FooterLinks = ({ className }: { className?: string }) => {
-  return (
-    <div
-      className={clsxm(
-        'flex flex-wrap justify-center gap-x-8 gap-y-4',
-        className,
-      )}
-    >
-      {footerLinks.map(({ href, text, tooltip }) => (
-        <UnstyledLink
-          key={href}
-          title={tooltip}
-          className='rounded-xs animated-underline px-0.5 py-1 text-sm font-medium focus:outline-hidden focus-visible:ring-3 focus-visible:ring-primary-300 dark:text-gray-200'
-          href={href}
-        >
-          {text}
-        </UnstyledLink>
-      ))}
-    </div>
-  );
-};
 
 export default Footer;

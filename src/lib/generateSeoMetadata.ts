@@ -46,7 +46,7 @@ const defaultMetaV2: Metadata = {
     ...defaultMeta,
     authors: [MY_NAME.split(' ')[0]],
   },
-  manifest: removeDuplicateSlashUrl(webUrl + '/manifest.webmanifest'),
+  manifest: '/manifest.webmanifest',
   twitter: {
     card: 'summary_large_image',
     title: defaultMeta.title,

@@ -27,8 +27,9 @@ export default {
           800: 'rgb(var(--tw-clr-primary-800) / <alpha-value>)',
           900: 'rgb(var(--tw-clr-primary-900) / <alpha-value>)',
         },
-        dark: '#111',
-        light: '#ddd',
+        dark: '#101012',
+        light: '#fcfaf6',
+        coral: '#ff6685',
       },
       strokeWidth: {
         0.5: '0.5',

@@ -1,280 +1,163 @@
-import {
-  SiArchlinux,
-  SiCplusplus,
-  SiDjango,
-  SiExpress,
-  SiFlutter,
-  SiGo,
-  SiMongodb,
-  SiNestjs,
-  SiNextdotjs,
-  SiNodedotjs,
-  SiPostgresql,
-  SiPython,
-  SiReact,
-  SiRedis,
-  SiSwift,
-  SiTailwindcss,
-  SiTypescript,
-} from 'react-icons/si';
-import { TbBrandCSharp } from 'react-icons/tb';
+import type { ReactNode } from 'react';
 
-import CustomLink from '@/components/links/CustomLink';
-import Tooltip from '@/components/Tooltip';
-import clsxm from '@/lib/clsxm';
+import UnstyledLink from '@/components/links/UnstyledLink';
 
-export type TechStackProps = {
-  className?: string;
+type TechnologyProps = {
+  name: string;
+  icon: string;
+  children: ReactNode;
 };
 
-const TechStack = ({ className }: TechStackProps) => {
-  return (
-    <div
-      className={clsxm('flex flex-wrap gap-x-2 gap-y-3 md:gap-x-4', className)}
-    >
-      {stacks.map((tech) => (
-        <Tooltip key={tech.id} content={<p>{tech.tooltip}</p>}>
-          <tech.icon
-            key={tech.id}
-            className={clsxm(
-              'h-8 w-8 md:h-10 md:w-10',
-              'text-gray-600 hover:text-primary-300 dark:text-gray-200 dark:hover:text-primary-300',
-              'transition-all',
-            )}
-          />
-        </Tooltip>
-      ))}
-    </div>
-  );
-};
+const Technology = ({ name, icon, children }: TechnologyProps) => (
+  <details>
+    <summary>
+      <svg aria-hidden='true'>
+        <use href={`/images/tech.svg#${icon}`} />
+      </svg>
+      {name}
+      <span aria-hidden='true'>+</span>
+    </summary>
+    <p>{children}</p>
+  </details>
+);
 
-const stacks = [
-  {
-    id: 'swift',
-    icon: SiSwift,
-    tooltip: (
-      <>
-        <CustomLink href='https://developer.apple.com/swift/'>Swift</CustomLink>
-        , programming language for all Apple platforms. After learning iOS
-        programming at{' '}
-        <CustomLink href='https://appledeveloperacademy.uc.ac.id/'>
-          Apple Developer Academy @UC
-        </CustomLink>
-        , I created and released several apps. You can check them out on the{' '}
-        <CustomLink href='product' openNewTab={false}>
-          product page
-        </CustomLink>
-        .
-      </>
-    ),
-  },
-  {
-    id: 'nextjs',
-    icon: SiNextdotjs,
-    tooltip: (
-      <>
-        <CustomLink href='https://nextjs.org'>Next.js</CustomLink>, currently my
-        go-to framework because of the static generation, dynamic paths, and
-        built-in api.
-      </>
-    ),
-  },
-  {
-    id: 'react',
-    icon: SiReact,
-    tooltip: (
-      <>
-        <CustomLink href='https://reactjs.org/'>Create React App</CustomLink>{' '}
-        and <CustomLink href='https://reactnative.dev'>React Native</CustomLink>{' '}
-        , first frontend framework that I learned, great if you are making an
-        authenticated website. I am using React Native to develop a native
-        multi-platform apps. I chose React Native because it is so convenient to
-        use if you know React.
-      </>
-    ),
-  },
-  {
-    id: 'flutter',
-    icon: SiFlutter,
-    tooltip: (
-      <>
-        <CustomLink href='https://flutter.dev/'>Flutter</CustomLink> is a UI
-        toolkit by Google for building natively compiled applications for
-        mobile, web, and desktop from a single codebase. I use Flutter when I
-        want pixel-perfect control or smooth animations across platforms.
-      </>
-    ),
-  },
-  {
-    id: 'typescript',
-    icon: SiTypescript,
-    tooltip: (
-      <>
-        <CustomLink href='https://www.typescriptlang.org/'>
+const TechGroup = ({
+  title,
+  children,
+}: {
+  title: string;
+  children: ReactNode;
+}) => (
+  <div>
+    <h3 className='mb-2 font-mono text-lg font-semibold tracking-tight text-primary-500 lg:text-xl dark:text-coral'>
+      {title}
+    </h3>
+    {children}
+  </div>
+);
+
+const TechStack = () => (
+  <div className='tech-stack grid gap-y-8 md:grid-cols-3 md:gap-x-[4vw]'>
+    <TechGroup title='Languages'>
+      <Technology name='Go' icon='go'>
+        I build backend APIs in{' '}
+        <UnstyledLink href='https://go.dev/'>Go</UnstyledLink>, usually with
+        PostgreSQL for storage and Redis for caching.
+      </Technology>
+      <Technology name='TypeScript' icon='typescript'>
+        I use{' '}
+        <UnstyledLink href='https://www.typescriptlang.org/'>
           TypeScript
-        </CustomLink>
-        , a strongly typed programming language that builds on JavaScript,
-        giving you better tooling at any scale. I use this extensively because
-        it is so good and less error-prone than JS.
-      </>
-    ),
-  },
-  {
-    id: 'golang',
-    icon: SiGo,
-    tooltip: (
-      <>
-        <CustomLink href='https://go.dev/'>Go</CustomLink>, is an open source
-        programming language supported by Google. I mainly use this language
-        along with Postgresql and Redis to build a Backend API.
-      </>
-    ),
-  },
-  {
-    id: 'redis',
-    icon: SiRedis,
-    tooltip: (
-      <>
-        <CustomLink href='https://redis.io/'>Redis</CustomLink> is the open
-        source, in-memory data store used by millions of developers as a
-        database, cache, streaming engine, and message broker. It is very
-        awesome as a caching mechanism, used it with nearly every backend
-        project I{"'"}ve build
-      </>
-    ),
-  },
-  {
-    id: 'tailwind',
-    icon: SiTailwindcss,
-    tooltip: (
-      <>
-        <CustomLink href='https://tailwindcss.com/'>Tailwind CSS</CustomLink> is
-        awesome, I have never achieved this much reusability. Make sure you get
-        the{' '}
-        <CustomLink href='https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss'>
-          extension
-        </CustomLink>
+        </UnstyledLink>{' '}
+        in my React apps to catch mistakes before they reach the browser.
+      </Technology>
+      <Technology name='Python' icon='python'>
+        I reach for{' '}
+        <UnstyledLink href='https://www.python.org/'>Python</UnstyledLink> to
+        automate everyday tasks and solve capture the flag challenges.
+      </Technology>
+      <Technology name='Swift' icon='swift'>
+        I learned{' '}
+        <UnstyledLink href='https://developer.apple.com/swift/'>
+          Swift
+        </UnstyledLink>{' '}
+        at the{' '}
+        <UnstyledLink href='https://appledeveloperacademy.uc.ac.id/'>
+          Apple Developer Academy
+        </UnstyledLink>
+        . One of the apps my team released was{' '}
+        <UnstyledLink href='https://apps.apple.com/us/app/moco-kids/id6471516950'>
+          Moco Kids
+        </UnstyledLink>
         .
-      </>
-    ),
-  },
-  {
-    id: 'node',
-    icon: SiNodedotjs,
-    tooltip: (
-      <>
-        <CustomLink href='https://nodejs.org/'>Node.js</CustomLink>, simple
-        backend language so you don{"'"}t need to learn another language.
-      </>
-    ),
-  },
-  {
-    id: 'nest',
-    icon: SiNestjs,
-    tooltip: (
-      <>
-        <CustomLink href='https://nestjs.com/'>Nest.js</CustomLink>, is full
-        featured Node.js backend framework. This is currently my go-to backend
-        framework if I{"'"}m about to develop a backend application.
-      </>
-    ),
-  },
-  {
-    id: 'django',
-    icon: SiDjango,
-    tooltip: (
-      <>
-        <CustomLink href='https://www.djangoproject.com/'>Django</CustomLink>,
-        is one of my favorite python web framework. It is a fully featured,
-        extremely scalable web framework. It has so many features, hence its
-        slogan {'"'}The web framework for perfectionists with deadlines.{'"'}.
-        It can be extended with Django REST Framework to work with REST APIs.
-      </>
-    ),
-  },
-  {
-    id: 'express',
-    icon: SiExpress,
-    tooltip: (
-      <>
-        <CustomLink href='https://expressjs.com/'>Express.js</CustomLink>, is a
-        simple back end web application framework for Node.js. I usually use
-        express to make REST APIs.
-      </>
-    ),
-  },
-  {
-    id: 'cplusplus',
-    icon: SiCplusplus,
-    tooltip: (
-      <>
-        <CustomLink href='https://www.cplusplus.com/'>C++</CustomLink>, language
-        that I used to do Competitive Programming exercises, and Arduino
-        programming. I develop some games with it, too.
-      </>
-    ),
-  },
-  {
-    id: 'python',
-    icon: SiPython,
-    tooltip: (
-      <>
-        <CustomLink href='https://www.python.org/'>Python</CustomLink>, a
-        programming language that lets you work quickly and integrate systems
-        more effectively. I usually use this language to make scripts, doing
-        CTFs, and making basically anything.
-      </>
-    ),
-  },
-  {
-    id: 'archlinux',
-    icon: SiArchlinux,
-    tooltip: (
-      <>
-        <CustomLink href='https://archlinux.org/'>Arch Linux</CustomLink>, my
-        main OS to do programming and work. I use Arch btw.
-      </>
-    ),
-  },
-  {
-    id: 'mongodb',
-    icon: SiMongodb,
-    tooltip: (
-      <>
-        <CustomLink href='https://www.mongodb.com/'>MongoDB</CustomLink>, when
-        it comes to NoSQL database, my choice is MongoDB, robust and flexible to
-        use.
-      </>
-    ),
-  },
-  {
-    id: 'postgresql',
-    icon: SiPostgresql,
-    tooltip: (
-      <>
-        <CustomLink href='https://www.postgresql.org/'>PostgreSQL</CustomLink>,
-        the world{"'"}s most advanced open source database. This is my SQL
-        database of choice because of its reputation, speed, and reliability.
-      </>
-    ),
-  },
-  {
-    id: 'csharp',
-    icon: TbBrandCSharp,
-    tooltip: (
-      <>
-        I used{' '}
-        <CustomLink href='https://learn.microsoft.com/en-us/dotnet/csharp/'>
+      </Technology>
+      <Technology name='C++' icon='cplusplus'>
+        I’ve used{' '}
+        <UnstyledLink href='https://www.cplusplus.com/'>C++</UnstyledLink> for
+        competitive programming, Arduino projects and game development.
+      </Technology>
+      <Technology name='C#' icon='csharp'>
+        I’ve built web apps in{' '}
+        <UnstyledLink href='https://learn.microsoft.com/en-us/dotnet/csharp/'>
           C#
-        </CustomLink>{' '}
-        in my recent projects, building web application using{' '}
-        <CustomLink href='https://dotnet.microsoft.com/en-us/apps/aspnet/web-apps/blazor'>
-          Blazor Framework
-        </CustomLink>
+        </UnstyledLink>{' '}
+        with{' '}
+        <UnstyledLink href='https://dotnet.microsoft.com/en-us/apps/aspnet/web-apps/blazor'>
+          Blazor
+        </UnstyledLink>
         .
-      </>
-    ),
-  },
-];
+      </Technology>
+    </TechGroup>
+    <TechGroup title='Frameworks &amp; UI'>
+      <Technology name='React' icon='react'>
+        <UnstyledLink href='https://react.dev/'>React</UnstyledLink> was the
+        first frontend framework I learned. I use{' '}
+        <UnstyledLink href='https://reactnative.dev'>React Native</UnstyledLink>{' '}
+        to build mobile interfaces with the same component model.
+      </Technology>
+      <Technology name='Next.js' icon='nextjs'>
+        I use <UnstyledLink href='https://nextjs.org'>Next.js</UnstyledLink> for
+        sites like this one. I can generate pages ahead of time and keep API
+        routes in the same project.
+      </Technology>
+      <Technology name='Flutter' icon='flutter'>
+        I use <UnstyledLink href='https://flutter.dev/'>Flutter</UnstyledLink>{' '}
+        when I want fine control over layouts and animations across platforms.
+      </Technology>
+      <Technology name='Tailwind CSS' icon='tailwind'>
+        I style components with{' '}
+        <UnstyledLink href='https://tailwindcss.com/'>
+          Tailwind CSS
+        </UnstyledLink>
+        . I recommend the{' '}
+        <UnstyledLink href='https://marketplace.visualstudio.com/items?itemName=bradlc.vscode-tailwindcss'>
+          VS Code extension
+        </UnstyledLink>{' '}
+        for class suggestions.
+      </Technology>
+      <Technology name='Django' icon='django'>
+        <UnstyledLink href='https://www.djangoproject.com/'>
+          Django
+        </UnstyledLink>{' '}
+        is one of my favorite Python web frameworks. Django REST Framework adds
+        support for REST APIs.
+      </Technology>
+      <Technology name='NestJS' icon='nestjs'>
+        <UnstyledLink href='https://nestjs.com/'>NestJS</UnstyledLink> is my
+        go-to framework for Node.js backends.
+      </Technology>
+    </TechGroup>
+    <TechGroup title='Backend &amp; systems'>
+      <Technology name='Node.js' icon='nodejs'>
+        With <UnstyledLink href='https://nodejs.org/'>Node.js</UnstyledLink>, I
+        can write JavaScript on both sides of an API.
+      </Technology>
+      <Technology name='Express' icon='express'>
+        I use <UnstyledLink href='https://expressjs.com/'>Express</UnstyledLink>{' '}
+        to build REST APIs in Node.js.
+      </Technology>
+      <Technology name='PostgreSQL' icon='postgresql'>
+        <UnstyledLink href='https://www.postgresql.org/'>
+          PostgreSQL
+        </UnstyledLink>{' '}
+        is my first choice for relational data because of its speed and
+        reliability.
+      </Technology>
+      <Technology name='MongoDB' icon='mongodb'>
+        I choose{' '}
+        <UnstyledLink href='https://www.mongodb.com/'>MongoDB</UnstyledLink>{' '}
+        when I need a flexible document database.
+      </Technology>
+      <Technology name='Redis' icon='redis'>
+        I’ve used <UnstyledLink href='https://redis.io/'>Redis</UnstyledLink>{' '}
+        for caching in nearly every backend project I’ve built.
+      </Technology>
+      <Technology name='Arch Linux' icon='arch'>
+        <UnstyledLink href='https://archlinux.org/'>Arch Linux</UnstyledLink> is
+        my main operating system for development. I use Arch, btw.
+      </Technology>
+    </TechGroup>
+  </div>
+);
 
 export default TechStack;
