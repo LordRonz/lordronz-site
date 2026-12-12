@@ -66,8 +66,8 @@ const BackToTop = () => (
 const PostContents = ({ headings }: { headings: PostHeading[] }) => {
   const activeSection = useScrollSpy(headings);
   return (
-    <aside className='border-b border-zinc-300 lg:col-start-2 lg:row-start-1 lg:border-0 dark:border-zinc-700'>
-      <div className='grid grid-cols-[1fr_auto] items-center gap-x-3 py-1 text-base text-zinc-700 lg:sticky lg:top-28 lg:block lg:py-0 dark:text-zinc-300'>
+    <aside className='border-b border-zinc-300 bg-light max-lg:top-17 max-lg:z-30 max-lg:has-[nav]:sticky md:max-lg:top-21 lg:col-start-2 lg:row-start-1 lg:border-0 dark:border-zinc-700 dark:bg-dark'>
+      <div className='grid grid-cols-[1fr_auto] items-center gap-x-3 text-sm text-zinc-700 lg:sticky lg:top-28 lg:block lg:text-base dark:text-zinc-300'>
         {headings.length > 1 && (
           <TableOfContents
             toc={headings}

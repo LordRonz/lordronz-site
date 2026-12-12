@@ -10,7 +10,7 @@ pre > code {
 }
 
 .post-body :where(h2, h3, h4, h5, h6) {
-  @apply relative mt-[1.15em] mb-[0.55em] w-fit max-w-full scroll-mt-24 text-[1.3em] leading-tight font-bold tracking-normal text-pretty text-dark sm:scroll-mt-28 dark:text-light;
+  @apply relative mt-[1.15em] mb-[0.55em] w-fit max-w-full scroll-mt-33 text-[1.3em] leading-tight font-bold tracking-normal text-pretty text-dark md:scroll-mt-37 lg:scroll-mt-28 dark:text-light;
 }
 
 .post-body h2 {

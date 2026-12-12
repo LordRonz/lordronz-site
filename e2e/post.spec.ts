@@ -68,6 +68,41 @@ test('navigates the article and its translation on a phone', async ({
   ).toHaveAttribute('href', /^\/blog\/id-/);
 });
 
+test('keeps Contents within reach while reading a long post on a phone', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/blog/advent-of-code-2024');
+  const contents = page.getByRole('navigation', { name: 'Contents' });
+  const toggle = contents.getByRole('button', { name: 'Contents' });
+  const heading = page.locator('#explanation-3');
+  await heading.evaluate((el) => el.scrollIntoView({ behavior: 'instant' }));
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  const position = await page.evaluate(() => window.scrollY);
+
+  await toggle.click();
+  const current = contents.locator('[href="#explanation-3"]');
+  await expect(current).toHaveAttribute('aria-current', 'location');
+  await expect(current).toBeInViewport({ ratio: 1 });
+  expect(await page.evaluate(() => window.scrollY)).toBe(position);
+  await page.keyboard.press('Escape');
+  await expect(toggle).toBeFocused();
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+
+  await toggle.click();
+  await contents.getByRole('link', { name: 'Introduction' }).click();
+  await expect(page).toHaveURL(/#introduction$/);
+  await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(toggle).toBeInViewport({ ratio: 1 });
+  const bottom = await toggle.evaluate(
+    (el) => el.getBoundingClientRect().bottom,
+  );
+  const top = await page
+    .locator('#introduction')
+    .evaluate((el) => el.getBoundingClientRect().top);
+  expect(top).toBeGreaterThan(bottom);
+});
+
 test('keeps the current section in sync and copies the post URL and code separately', async ({
   page,
 }) => {
