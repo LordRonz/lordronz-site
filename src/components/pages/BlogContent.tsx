@@ -87,13 +87,15 @@ const SingleBlogPage = ({
     <section className=''>
       <div className='layout'>
         <div className='pb-4 dark:border-gray-600'>
-          <CloudinaryImg
-            publicId={`lordronz-site/banner/${frontmatter.banner}`}
-            alt='Banner image'
-            width={1200}
-            height={(1200 * 2) / 5}
-            aspect={{ height: 2, width: 5 }}
-          />
+          {frontmatter.banner && (
+            <CloudinaryImg
+              publicId={`lordronz-site/banner/${frontmatter.banner}`}
+              alt='Banner image'
+              width={1200}
+              height={(1200 * 2) / 5}
+              aspect={{ height: 2, width: 5 }}
+            />
+          )}
 
           <h1 className='mt-4'>{frontmatter.title}</h1>
 

@@ -1,114 +1,82 @@
-import { format, parse } from 'date-fns';
-import { memo } from 'react';
-import { HiOutlineClock, HiOutlineEye } from 'react-icons/hi';
+import { ArrowUpRight, Clock3, Eye } from 'lucide-react';
 
-import Accent from '@/components/Accent';
-import Tag from '@/components/content/Tag';
-import CloudinaryImg from '@/components/images/CloudinaryImg';
 import UnstyledLink from '@/components/links/UnstyledLink';
-import Counter from '@/components/text/counter';
-import clsxm from '@/lib/clsxm';
-import type { BlogFrontmatter, InjectedMeta } from '@/types/frontmatters';
+import type { BlogFrontmatter } from '@/types/frontmatters';
 
-type BlogCardProps = {
-  post: BlogFrontmatter & InjectedMeta;
-  checkTagged?: (tag: string) => boolean;
-} & React.ComponentPropsWithoutRef<'li'>;
-
-const BlogCard = ({ post, className, checkTagged }: BlogCardProps) => {
-  return (
-    <li
-      className={clsxm(
-        'w-full rounded-md border border-gray-300 bg-gray-200 dark:border-gray-600 dark:bg-dark',
-        'scale-100 hover:scale-[1.02] hover:border-primary-300 active:scale-[0.97] motion-safe:transform-gpu dark:hover:border-primary-300',
-        'transition duration-100',
-        'motion-reduce:hover:scale-100',
-        'animate-shadow',
-        className,
-      )}
-      title={post.title}
-    >
-      <UnstyledLink
-        className='block h-full rounded-md focus:outline-hidden focus-visible:ring-3 focus-visible:ring-primary-300'
-        href={`/blog/${post.slug}`}
-        data-umami-event='Blog Card Click'
-        data-umami-event-slug={post.slug}
-      >
-        <div className='relative'>
-          <CloudinaryImg
-            noStyle
-            className='pointer-events-none overflow-hidden rounded-t-md'
-            publicId={`lordronz-site/banner/${post.banner}`}
-            alt='Photo taken from unsplash'
-            width={1200}
-            height={(1200 * 2) / 5}
-            aspect={{ height: 2, width: 5 }}
-            preview={false}
-          />
-          <div
-            className={clsxm(
-              'absolute bottom-0 w-full px-4 py-2',
-              'mt-2 flex flex-wrap justify-end gap-x-2 gap-y-1 text-sm text-black dark:text-gray-100',
-            )}
-          >
-            {post.tags.split(',').map((tag) => (
-              <Tag
-                tabIndex={-1}
-                className='bg-gray-100/80 dark:bg-gray-700/60'
-                key={tag}
-                tag={tag}
-              >
-                {checkTagged?.(tag) ? <Accent>{tag}</Accent> : tag}
-              </Tag>
-            ))}
-          </div>
-        </div>
-        <div className='p-4'>
-          <h1 className='text-base font-bold text-gray-800 md:text-lg dark:text-gray-100'>
-            {post.title}
-          </h1>
-          <div className='mt-2 flex items-center justify-start gap-2 text-sm font-medium text-gray-600 dark:text-gray-300'>
-            <div className='flex items-center gap-1'>
-              <HiOutlineClock className='inline-block text-base' />
-              <Accent>{post.readingTime.text}</Accent>
-            </div>
-            <div className='flex items-center gap-1'>
-              <HiOutlineEye className='inline-block text-base' />
-              <Accent>
-                {post?.views?.toLocaleString() ? (
-                  <Counter targetValue={post.views} />
-                ) : (
-                  '---'
-                )}{' '}
-                views
-              </Accent>
-            </div>
-          </div>
-          <p className='mt-4 mb-2 text-sm text-gray-600 dark:text-gray-300'>
-            <span className='font-bold text-gray-800 dark:text-gray-100'>
-              {format(
-                parse(
-                  post.lastUpdated ?? post.publishedAt,
-                  'yyyy-MM-dd',
-                  new Date(0),
-                ),
-                'MMM d, yyyy',
-              )}
-            </span>
-          </p>
-          <p className='text-sm text-gray-700 dark:text-gray-300'>
-            {post.description}
-          </p>
-        </div>
-      </UnstyledLink>
-    </li>
-  );
+export type BlogEntry = Pick<
+  BlogFrontmatter,
+  'slug' | 'title' | 'description'
+> & {
+  date: string;
+  topics: string[];
+  readingTime: string;
+  views?: number;
 };
 
-export default memo(
-  BlogCard,
-  (prevProps, nextProps) =>
-    prevProps.post.slug === nextProps.post.slug &&
-    prevProps.className === nextProps.className &&
-    prevProps.checkTagged?.toString() === nextProps.checkTagged?.toString,
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const BlogCard = ({ post }: { post: BlogEntry }) => (
+  <li className='group relative grid scroll-mt-24 grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2.5 py-6 has-focus-visible:outline-2 has-focus-visible:outline-offset-4 has-focus-visible:outline-primary-300 sm:py-7 md:grid-cols-[minmax(7.5rem,16.5%)_1fr_auto] md:gap-x-5 md:px-3 lg:py-8 xl:gap-x-8 xl:px-5'>
+    <div className='col-span-full flex flex-wrap items-center gap-x-3 gap-y-1.5 font-mono text-xs text-zinc-600 min-[23rem]:text-[0.8125rem] sm:gap-x-4 sm:text-sm md:col-span-1 md:pt-1 xl:text-[0.9375rem] dark:text-zinc-400 [&_svg]:size-[1.1em]'>
+      <time
+        dateTime={post.date}
+        className='text-zinc-700 md:w-full lg:text-base xl:text-lg dark:text-zinc-200'
+      >
+        {dateFormat.format(new Date(post.date))}
+      </time>
+      <span className='inline-flex items-center gap-1.5'>
+        <Clock3 aria-hidden='true' />
+        {post.readingTime}
+      </span>
+      {post.views !== undefined && (
+        <span className='inline-flex items-center gap-2'>
+          <Eye aria-hidden='true' />
+          {post.views.toLocaleString('en-US')}
+          <span className='sr-only'>views</span>
+        </span>
+      )}
+    </div>
+    <div
+      className='min-w-0 [overflow-wrap:anywhere]'
+      lang={post.slug.startsWith('id-') ? 'id' : 'en'}
+    >
+      <h2 className='text-xl leading-tight font-bold tracking-[0.005em] text-balance group-focus-within:text-primary-500 group-hover:text-primary-500 motion-safe:transition-colors lg:text-2xl xl:text-[1.625rem] dark:group-focus-within:text-coral dark:group-hover:text-coral'>
+        <UnstyledLink
+          href={`/blog/${post.slug}`}
+          data-umami-event='Blog Card Click'
+          data-umami-event-slug={post.slug}
+          className='after:absolute after:inset-0 focus-visible:outline-none'
+        >
+          {post.title}
+        </UnstyledLink>
+      </h2>
+      {post.description && (
+        <p className='mt-2 text-base leading-[1.5] tracking-[0.01em] text-pretty text-zinc-700 lg:text-lg dark:text-zinc-300'>
+          {post.description}
+        </p>
+      )}
+      <div className='mt-3 flex flex-wrap gap-x-4 gap-y-1 font-mono text-sm text-zinc-600 xl:gap-x-5 xl:text-[1.0625rem] dark:text-zinc-300'>
+        {post.topics.map((topic) => (
+          <span key={topic}>
+            <span className='font-bold text-primary-500 dark:text-coral'>
+              #
+            </span>
+            {topic}
+          </span>
+        ))}
+      </div>
+    </div>
+    <ArrowUpRight
+      aria-hidden='true'
+      strokeWidth={1.75}
+      className='mt-0.5 size-5 text-zinc-500 group-focus-within:text-primary-500 group-hover:text-primary-500 motion-safe:transition motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5 sm:size-6 xl:size-8 dark:text-zinc-400 dark:group-focus-within:text-coral dark:group-hover:text-coral'
+    />
+  </li>
 );
+
+export default BlogCard;

@@ -10,7 +10,7 @@ export const generateMetadata = (): Metadata => {
   return generateSeoMetadata({
     templateTitle: "Aaron's Blog",
     description:
-      'Random thoughts about my expertise and hobby. It should be informational for yall sussy bakas.',
+      'Notes from building web and mobile apps, debugging APIs, and trying new tools.',
   });
 };
 
