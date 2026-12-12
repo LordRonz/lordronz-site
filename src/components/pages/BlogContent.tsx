@@ -75,7 +75,7 @@ const PostContents = ({ headings }: { headings: PostHeading[] }) => {
             activeSection={activeSection ?? headings[0].id}
           />
         )}
-        <div className='col-start-2 row-start-1 flex flex-wrap items-center justify-between gap-x-3 self-start lg:mt-6 lg:border-zinc-300 lg:pt-3 lg:not-first:border-t xl:pr-6 lg:dark:border-zinc-700'>
+        <div className='col-start-2 row-start-1 flex flex-wrap items-center gap-x-6 self-start lg:border-zinc-300 lg:text-sm lg:text-zinc-600 lg:not-first:mt-4 lg:not-first:border-t lg:not-first:pt-1 lg:dark:border-zinc-700 lg:dark:text-zinc-400 lg:[&_svg]:size-4'>
           <CopyButton
             kind='link'
             getText={() => location.origin + location.pathname}

@@ -1,3 +1,4 @@
+import clsxm from '@/lib/clsxm';
 import type { PostHeading } from '@/types/frontmatters';
 
 type TOCLinkProps = PostHeading & {
@@ -17,8 +18,14 @@ const TOCLink = ({
   <a
     href={`#${id}`}
     aria-current={activeSection === id ? 'location' : undefined}
-    className='relative block py-2.5 pr-1 leading-snug wrap-anywhere before:absolute before:inset-y-2 before:left-0.5 before:w-px before:bg-zinc-300 hover:text-primary-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-300 aria-[current=location]:font-semibold aria-[current=location]:text-primary-500 aria-[current=location]:before:left-px aria-[current=location]:before:w-[3px] aria-[current=location]:before:bg-primary-500 lg:py-1.5 lg:before:inset-y-1.5 dark:before:bg-zinc-600 dark:hover:text-coral dark:aria-[current=location]:text-coral dark:aria-[current=location]:before:bg-coral'
-    style={{ paddingLeft: `${1.25 + level - minLevel}rem` }}
+    className={clsxm(
+      'block py-2.5 leading-6 wrap-anywhere hover:text-primary-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-300 lg:py-1 dark:hover:text-coral',
+      level === minLevel
+        ? 'font-medium text-zinc-700 lg:text-[0.9375rem]/5 dark:text-zinc-300'
+        : 'text-zinc-600 lg:text-sm/5 dark:text-zinc-400',
+      activeSection === id && 'font-semibold text-primary-500 dark:text-coral',
+    )}
+    style={{ paddingLeft: `${level - minLevel}rem` }}
     onClick={onSelect}
   >
     {text}

@@ -38,7 +38,7 @@ const TableOfContents = ({
       aria-label='Contents'
       className='col-span-full row-start-1 grid grid-cols-subgrid lg:block'
     >
-      <h2 className='hidden text-2xl leading-tight font-bold text-dark lg:block dark:text-light'>
+      <h2 className='hidden text-xl leading-tight font-bold text-dark lg:block dark:text-light'>
         Contents
       </h2>
       <button
@@ -58,7 +58,7 @@ const TableOfContents = ({
       <div
         id={id}
         ref={list}
-        className={`relative col-span-full mb-3 max-h-[55dvh] overflow-y-auto lg:mt-4 lg:mb-0 lg:block lg:max-h-[calc(100dvh-17rem)] ${open ? 'block' : 'hidden'}`}
+        className={`relative col-span-full mb-3 max-h-[55dvh] overflow-y-auto lg:mt-2.5 lg:mb-0 lg:block lg:max-h-[calc(100dvh-14rem)] ${open ? 'block' : 'hidden'}`}
       >
         {toc?.map(({ id, level, text }) => (
           <TOCLink
