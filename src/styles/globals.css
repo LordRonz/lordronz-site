@@ -206,6 +206,27 @@
   max-width: 50rem;
 }
 
+@media print {
+  html:has(#cv) {
+    color-scheme: light !important;
+    background: white;
+  }
+
+  body:has(#cv) {
+    background: white;
+    color: black;
+    transition: none;
+
+    & :is(header, footer) {
+      display: none;
+    }
+
+    & #cv * {
+      color: inherit;
+    }
+  }
+}
+
 /* YT Lite */
 .yt-lite::before {
   content: none !important;

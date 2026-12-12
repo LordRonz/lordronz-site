@@ -6,7 +6,8 @@ import { generateSeoMetadata } from '@/lib/generateSeoMetadata';
 export const generateMetadata = (): Metadata => {
   return generateSeoMetadata({
     templateTitle: "Aaron's CV",
-    description: "Aaron Christopher's CV",
+    description:
+      'Aaron Christopher Tanhar’s experience as a software engineer, education, and full CV in PDF format.',
   });
 };
 
