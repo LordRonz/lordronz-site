@@ -33,7 +33,7 @@ export const MobileMenu = ({ links }: MobileMenuProps) => {
     <div
       ref={drawer}
       id='drawer-navigation'
-      className='mobile-navigation inset-0 m-0 h-dvh w-full overflow-hidden border-0 bg-transparent p-0 text-dark dark:text-light'
+      className='mobile-navigation inset-0 m-0 h-dvh w-full overflow-clip border-0 bg-transparent p-0 text-dark dark:text-light'
       popover='auto'
       onBlur={(event) => {
         if (

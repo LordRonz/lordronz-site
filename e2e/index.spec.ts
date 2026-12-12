@@ -35,6 +35,22 @@ test.describe('Index Page', () => {
   test.describe('touch navigation', () => {
     test.use({ hasTouch: true, viewport: { width: 390, height: 844 } });
 
+    test('keeps the backdrop stationary as the drawer opens', async ({
+      page,
+    }) => {
+      const open = page.getByRole('button', { name: 'Open navigation menu' });
+      const offset = await open.evaluate(async (button: HTMLButtonElement) => {
+        button.click();
+        // Check while autofocus can still scroll the offscreen close button into view.
+        await new Promise(requestAnimationFrame);
+        return button.popoverTargetElement?.scrollLeft;
+      });
+      expect(offset).toBe(0);
+      await expect(
+        page.getByRole('button', { name: 'Close navigation menu' }),
+      ).toBeFocused();
+    });
+
     test('tapping the backdrop does not activate the link underneath', async ({
       page,
     }) => {
