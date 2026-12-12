@@ -1,4 +1,4 @@
-import { HiArrowLeft, HiArrowRight } from 'react-icons/hi';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 
 import UnstyledLink from '@/components/links/UnstyledLink';
 import clsxm from '@/lib/clsxm';
@@ -18,11 +18,11 @@ const BlogPostNavigation = ({
   return (
     <nav
       aria-label='Adjacent blog posts'
-      className='mt-10 grid gap-3 border-t border-gray-200 pt-5 sm:grid-cols-2 dark:border-gray-700'
+      className='my-10 grid gap-6 border-y border-zinc-300 py-6 sm:grid-cols-2 sm:gap-10 dark:border-zinc-700'
     >
       {[
-        { post: older, label: 'Older post', rel: 'prev', Arrow: HiArrowLeft },
-        { post: newer, label: 'Newer post', rel: 'next', Arrow: HiArrowRight },
+        { post: older, label: 'Older post', rel: 'prev', Arrow: ArrowLeft },
+        { post: newer, label: 'Newer post', rel: 'next', Arrow: ArrowRight },
       ].map(({ post, label, rel, Arrow }) =>
         post ? (
           <UnstyledLink
@@ -30,25 +30,25 @@ const BlogPostNavigation = ({
             href={`/blog/${post.slug}`}
             rel={rel}
             className={clsxm(
-              'flex min-w-0 flex-col gap-1.5 rounded-xl border border-gray-200 bg-gray-50 px-4 py-3.5 text-gray-900 dark:border-gray-700 dark:bg-white/5 dark:text-gray-100',
-              'hover:border-primary-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-600 motion-safe:transition-colors dark:hover:border-primary-300 dark:focus-visible:outline-primary-300',
+              'flex min-w-0 flex-col gap-2 rounded-xs text-dark dark:text-light',
+              'hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-300 motion-safe:transition-colors dark:hover:text-coral',
               rel === 'next' && 'sm:col-start-2 sm:text-right',
             )}
           >
             <span
               className={clsxm(
-                'flex items-center gap-2 text-sm font-medium text-gray-600 dark:text-gray-300',
+                'flex items-center gap-2 text-sm font-medium text-zinc-600 dark:text-zinc-400',
                 rel === 'next' &&
                   'flex-row-reverse justify-end sm:justify-start',
               )}
             >
               <Arrow
                 aria-hidden='true'
-                className='size-4 shrink-0 text-primary-600 dark:text-primary-300'
+                className='size-5 shrink-0 text-primary-500 dark:text-coral'
               />
               {label}
             </span>
-            <span className='text-base leading-snug font-semibold wrap-break-word'>
+            <span className='text-lg leading-tight font-semibold wrap-anywhere sm:text-xl'>
               {post.title}
             </span>
           </UnstyledLink>

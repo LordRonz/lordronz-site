@@ -34,7 +34,7 @@ export const generateStaticParams = async () => {
 type tParams = Promise<{ slug: string }>;
 const Page = async ({ params }: { params: tParams }) => {
   const { slug } = await params;
-  const [{ code, frontmatter }, posts] = await Promise.all([
+  const [{ code, frontmatter, headings }, posts] = await Promise.all([
     getFileBySlug('blog', slug),
     getAllFilesFrontmatter('blog'),
   ]);
@@ -45,7 +45,9 @@ const Page = async ({ params }: { params: tParams }) => {
 
   return (
     <SingleBlogPage
+      key={slug}
       code={code}
+      headings={headings}
       frontmatter={frontmatter}
       translationSlug={translationSlug}
       postNavigation={

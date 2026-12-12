@@ -1,14 +1,9 @@
-import { memo } from 'react';
+import type { PostHeading } from '@/types/frontmatters';
 
-import UnstyledLink from '@/components/links/UnstyledLink';
-import clsxm from '@/lib/clsxm';
-
-type TOCLinkProps = {
-  id: string;
-  level: number;
+type TOCLinkProps = PostHeading & {
   minLevel: number;
-  text: string;
   activeSection: string | null;
+  onSelect: () => void;
 };
 
 const TOCLink = ({
@@ -17,29 +12,17 @@ const TOCLink = ({
   minLevel,
   text,
   activeSection,
-}: TOCLinkProps) => {
-  return (
-    <UnstyledLink
-      href={`#${id}`}
-      id={`link-${id}`}
-      className={clsxm(
-        'font-medium hover:text-gray-700 focus:outline-hidden dark:hover:text-gray-200',
-        'focus-visible:text-gray-700 dark:focus-visible:text-gray-200',
-        activeSection === id
-          ? 'text-gray-900 dark:text-gray-100'
-          : 'text-gray-400 dark:text-gray-500',
-      )}
-      style={{ marginLeft: (level - minLevel) * 16 }}
-    >
-      {text}
-    </UnstyledLink>
-  );
-};
+  onSelect,
+}: TOCLinkProps) => (
+  <a
+    href={`#${id}`}
+    aria-current={activeSection === id ? 'location' : undefined}
+    className='relative block py-2.5 pr-1 leading-snug wrap-anywhere before:absolute before:inset-y-2 before:left-0.5 before:w-px before:bg-zinc-300 hover:text-primary-500 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary-300 aria-[current=location]:font-semibold aria-[current=location]:text-primary-500 aria-[current=location]:before:left-px aria-[current=location]:before:w-[3px] aria-[current=location]:before:bg-primary-500 lg:py-1.5 lg:before:inset-y-1.5 dark:before:bg-zinc-600 dark:hover:text-coral dark:aria-[current=location]:text-coral dark:aria-[current=location]:before:bg-coral'
+    style={{ paddingLeft: `${1.25 + level - minLevel}rem` }}
+    onClick={onSelect}
+  >
+    {text}
+  </a>
+);
 
-export default memo(TOCLink, (prevProps, nextProps) => {
-  // Only re-render if `id` or `activeSection` changes
-  return (
-    (prevProps.id === prevProps.activeSection) ===
-    (nextProps.id === nextProps.activeSection)
-  );
-});
+export default TOCLink;

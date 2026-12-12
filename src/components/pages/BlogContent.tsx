@@ -1,205 +1,219 @@
 'use client';
 
-import { format } from 'date-fns';
+import {
+  ArrowLeft,
+  ArrowUp,
+  Clock3,
+  Eye,
+  History,
+  Languages,
+} from 'lucide-react';
 import { getMDXComponent } from 'mdx-bundler/client';
-import { type ReactNode, useEffect, useMemo, useState } from 'react';
-import { HiOutlineClock, HiOutlineEye } from 'react-icons/hi';
-import { MdHistory } from 'react-icons/md';
+import { type ReactNode, useMemo } from 'react';
 
-import Accent from '@/components/Accent';
 import Comment from '@/components/content/Comment';
+import CopyButton from '@/components/content/CopyButton';
 import MDXComponents from '@/components/content/MDXComponents';
-import type { HeadingScrollSpy } from '@/components/content/TableOfContents';
 import TableOfContents from '@/components/content/TableOfContents';
 import CloudinaryImg from '@/components/images/CloudinaryImg';
-import CustomLink from '@/components/links/CustomLink';
 import UnstyledLink from '@/components/links/UnstyledLink';
 import useContentMeta from '@/hooks/useContentMeta';
 import useScrollSpy from '@/hooks/useScrollSpy';
 import { cleanBlogPrefix } from '@/lib/blog';
-import clsxm from '@/lib/clsxm';
-import type { BlogType } from '@/types/frontmatters';
+import type { BlogType, PostHeading } from '@/types/frontmatters';
 
 type SingleBlogPageProps = {
+  headings: PostHeading[];
   postNavigation: ReactNode;
   translationSlug?: string;
 } & BlogType;
 
+const dateFormat = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+const link =
+  'inline-flex min-h-11 items-center gap-2.5 rounded-xs hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-300 motion-safe:transition-colors dark:hover:text-coral';
+
+const PostViews = ({ slug }: { slug: string }) => {
+  const meta = useContentMeta(`b_${cleanBlogPrefix(slug)}`, {
+    runIncrement: true,
+  });
+  const views = meta?.currentViews;
+
+  if (views == null) return null;
+  return (
+    <span className='inline-flex items-center gap-2'>
+      <span aria-hidden='true' className='mr-2'>
+        ·
+      </span>
+      <Eye aria-hidden='true' className='size-[1.25em]' />
+      {views.toLocaleString('en-US')} {views === 1 ? 'view' : 'views'}
+    </span>
+  );
+};
+
+const BackToTop = () => (
+  <a className={link} href='#post'>
+    <ArrowUp aria-hidden='true' className='size-5' />
+    Back to top
+  </a>
+);
+
+const PostContents = ({ headings }: { headings: PostHeading[] }) => {
+  const activeSection = useScrollSpy(headings);
+  return (
+    <aside className='border-b border-zinc-300 lg:col-start-2 lg:row-start-1 lg:border-0 dark:border-zinc-700'>
+      <div className='grid grid-cols-[1fr_auto] items-center gap-x-3 py-1 text-base text-zinc-700 lg:sticky lg:top-28 lg:block lg:py-0 dark:text-zinc-300'>
+        {headings.length > 1 && (
+          <TableOfContents
+            toc={headings}
+            minLevel={Math.min(...headings.map(({ level }) => level))}
+            activeSection={activeSection ?? headings[0].id}
+          />
+        )}
+        <div className='col-start-2 row-start-1 flex flex-wrap items-center justify-between gap-x-3 self-start lg:mt-6 lg:border-zinc-300 lg:pt-3 lg:not-first:border-t xl:pr-6 lg:dark:border-zinc-700'>
+          <CopyButton
+            kind='link'
+            getText={() => location.origin + location.pathname}
+          />
+          <div className='hidden lg:block'>
+            <BackToTop />
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+};
+
 const SingleBlogPage = ({
   code,
   frontmatter,
+  headings,
   postNavigation,
   translationSlug,
 }: SingleBlogPageProps) => {
   const Component = useMemo(() => getMDXComponent(code), [code]);
-
-  //#region  //*=========== Link Constants ===========
-  const COMMIT_HISTORY_LINK = `https://github.com/lordronz/lordronz-site/commits/main/src/contents/blog/${frontmatter.slug}.mdx`;
-  const GITHUB_EDIT_LINK = `https://github.com/lordronz/lordronz-site/blob/main/src/contents/blog/${frontmatter.slug}.mdx`;
-  //#endregion  //*======== Link Constants ===========
-
-  //#region  //*=========== Blog Language ===========
-  const cleanSlug = useMemo(
-    () => cleanBlogPrefix(frontmatter.slug),
-    [frontmatter.slug],
-  );
-
-  const isEnglish = useMemo(
-    () => cleanSlug === frontmatter.slug,
-    [cleanSlug, frontmatter.slug],
-  );
-
-  const langLinkContent = useMemo(
-    () => `Read in ${isEnglish ? 'Bahasa Indonesia' : 'English'}`,
-    [isEnglish],
-  );
-  //#endregion  //*======== Blog Language ===========
-
-  //#region  //*=========== Content Meta ===========
-  const contentSlug = `b_${cleanSlug}`;
-  const meta = useContentMeta(contentSlug, { runIncrement: true });
-  //#endregion  //*======== Content Meta ===========
-
-  //#region  //*=========== Scrollspy ===========
-  const activeSection = useScrollSpy();
-
-  const [toc, setToc] = useState<HeadingScrollSpy>();
-  const minLevel =
-    toc?.reduce((min, item) => (item.level < min ? item.level : min), 10) ?? 0;
-
-  useEffect(() => {
-    const headings = document.querySelectorAll('.mdx h1, .mdx h2, .mdx h3');
-
-    const headingArr: HeadingScrollSpy = [];
-    headings.forEach((heading) => {
-      const id = heading.id;
-      const level = +heading.tagName.replace('H', '');
-      const text = heading.textContent + '';
-
-      headingArr.push({ id, level, text });
-    });
-
-    setToc(headingArr);
-  }, [frontmatter.slug]);
-  //#endregion  //*======== Scrollspy ===========
+  const { slug, title, banner, publishedAt, lastUpdated, readingTime } =
+    frontmatter;
+  const isIndonesian = slug.startsWith('id-');
+  const lang = isIndonesian ? 'id' : 'en';
+  const source = `main/src/contents/blog/${slug}.mdx`;
+  const repo = 'https://github.com/lordronz/lordronz-site';
 
   return (
-    <section className=''>
-      <div className='layout'>
-        <div className='pb-4 dark:border-gray-600'>
-          {frontmatter.banner && (
-            <CloudinaryImg
-              publicId={`lordronz-site/banner/${frontmatter.banner}`}
-              alt='Banner image'
-              width={1200}
-              height={(1200 * 2) / 5}
-              aspect={{ height: 2, width: 5 }}
-            />
-          )}
-
-          <h1 className='mt-4'>{frontmatter.title}</h1>
-
-          <p className='mt-2 text-sm text-gray-600 dark:text-gray-300'>
-            Authored on{' '}
-            {format(new Date(frontmatter.publishedAt), 'MMMM dd, yyyy')} by
-            Aaron Christopher.
-          </p>
-          {frontmatter.lastUpdated && (
-            <div className='mt-2 flex flex-wrap gap-2 text-sm text-gray-700 dark:text-gray-200'>
-              <p>
-                Last updated{' '}
-                {format(new Date(frontmatter.lastUpdated), 'MMMM dd, yyyy')}.
-              </p>
-              <UnstyledLink
-                href={COMMIT_HISTORY_LINK}
-                className={clsxm(
-                  'inline-flex items-center gap-1 rounded-xs font-medium',
-                  'text-gray-600 hover:text-gray-900 dark:text-gray-300 dark:hover:text-primary-300',
-                  'focus:outline-hidden focus-visible:ring-3 focus-visible:ring-primary-300',
-                )}
-              >
-                <MdHistory className='text-lg' />
-                <span>See changes</span>
-              </UnstyledLink>
-            </div>
-          )}
-          <div className='mt-6 flex items-center justify-start gap-2 text-sm font-medium text-gray-600 dark:text-gray-300'>
-            <div className='flex items-center gap-1'>
-              <HiOutlineClock className='inline-block text-base' />
-              <Accent>{frontmatter.readingTime.text}</Accent>
-            </div>
-            <div className='flex items-center gap-1'>
-              <HiOutlineEye className='inline-block text-base' />
-              <Accent>
-                {meta?.currentViews?.toLocaleString() ?? '---'} views
-              </Accent>
-            </div>
-          </div>
-          <div className='mt-4 flex flex-col-reverse items-start justify-between gap-y-3 md:flex-row'>
-            {translationSlug !== undefined && (
-              <CustomLink
-                href={`/blog/${translationSlug}`}
-                className='shrink grow-0'
-              >
-                {langLinkContent}
-              </CustomLink>
+    <article
+      id='post'
+      aria-labelledby='post-title'
+      className='mx-auto w-[90%] max-w-[50rem] scroll-mt-24 pb-10 tracking-normal lg:max-w-[72.5rem] lg:pb-16'
+    >
+      <header
+        className={`grid items-center gap-y-4 pt-1 pb-4 sm:py-8 lg:gap-x-[3%] lg:pt-9 lg:pb-10 ${banner ? 'lg:grid-cols-[minmax(0,1fr)_37.5%]' : ''}`}
+      >
+        <div className='min-w-0'>
+          <div className='flex flex-wrap items-center gap-x-4 text-sm text-zinc-700 sm:gap-x-7 sm:text-base dark:text-zinc-300'>
+            <UnstyledLink href='/blog' className={link}>
+              <ArrowLeft className='size-5' aria-hidden='true' />
+              All posts
+            </UnstyledLink>
+            {translationSlug && (
+              <>
+                <span
+                  className='h-4 w-px bg-zinc-400 dark:bg-zinc-600'
+                  aria-hidden='true'
+                />
+                <UnstyledLink
+                  href={`/blog/${translationSlug}`}
+                  hrefLang={isIndonesian ? 'en' : 'id'}
+                  className={link}
+                >
+                  <Languages className='size-5' aria-hidden='true' />
+                  {isIndonesian ? 'English' : 'Bahasa Indonesia'}
+                </UnstyledLink>
+              </>
             )}
-            <div className='flex items-center gap-x-2 text-xs md:text-sm'>
-              <p>Support me:</p>
-              <div className='flex gap-x-3'>
-                <CustomLink href='https://go.aaronct.dev/trakteer'>
-                  Trakteer
-                </CustomLink>
-                <CustomLink href='https://go.aaronct.dev/saweria'>
-                  Saweria
-                </CustomLink>
-                <CustomLink href='https://go.aaronct.dev/github-sponsor'>
-                  GitHub Sponsor
-                </CustomLink>
-              </div>
-            </div>
           </div>
+          <h1
+            id='post-title'
+            lang={lang}
+            className='mt-2 max-w-[32ch] text-[clamp(1.55rem,6.4vw,3rem)] leading-[1.13] font-extrabold tracking-[-0.018em] text-balance wrap-anywhere sm:mt-4 lg:text-[min(3.65vw,3.125rem)]'
+          >
+            {title}
+          </h1>
+          <div className='mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-zinc-700 sm:mt-6 sm:text-base min-[70rem]:gap-x-4 xl:text-[1.0625rem] dark:text-zinc-300'>
+            <div className='flex w-full items-center gap-3 sm:w-auto sm:gap-4'>
+              <UnstyledLink
+                href='/about'
+                rel='author'
+                className='rounded-xs font-semibold text-dark hover:text-primary-500 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-300 dark:text-light dark:hover:text-coral'
+              >
+                Aaron Christopher
+              </UnstyledLink>
+              <span aria-hidden='true'>·</span>
+              <time dateTime={publishedAt}>
+                {dateFormat.format(new Date(publishedAt))}
+              </time>
+            </div>
+            <span className='hidden sm:inline' aria-hidden='true'>
+              ·
+            </span>
+            <span className='inline-flex items-center gap-2'>
+              <Clock3 aria-hidden='true' className='size-[1.1em]' />
+              {readingTime.text}
+            </span>
+            <PostViews slug={slug} />
+          </div>
+          {lastUpdated && (
+            <UnstyledLink
+              href={`${repo}/commits/${source}`}
+              className={`${link} mt-1 text-sm text-zinc-600 dark:text-zinc-400`}
+            >
+              <History aria-hidden='true' className='size-4' />
+              Updated {dateFormat.format(new Date(lastUpdated))}
+            </UnstyledLink>
+          )}
         </div>
-
-        <hr className='dark:border-gray-600' />
-
-        <section className='lg:grid lg:grid-cols-[auto_250px] lg:gap-8'>
-          <div className='mx-auto w-full max-w-[50rem] min-w-0'>
-            <article className='mdx prose mt-4 transition-colors dark:prose-invert'>
-              {/* eslint-disable-next-line react-hooks/static-components */}
-              <Component
-                components={
-                  {
-                    ...MDXComponents,
-                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  } as any
-                }
-              />
-            </article>
-            {postNavigation}
+        {banner && (
+          <CloudinaryImg
+            publicId={`lordronz-site/banner/${banner}`}
+            alt=''
+            width={960}
+            height={500}
+            aspect={{ width: 48, height: 25 }}
+            priority
+            sizes='(min-width: 1290px) 435px, (min-width: 1024px) 34vw, (min-width: 890px) 800px, 90vw'
+            className='rounded-xl max-lg:aspect-[2.7]!'
+          />
+        )}
+      </header>
+      <div className='grid grid-cols-1 border-t border-zinc-300 lg:grid-cols-[minmax(0,1fr)_26%] lg:gap-x-[4%] lg:pt-9 dark:border-zinc-700'>
+        <PostContents headings={headings} />
+        <div className='min-w-0 pt-5 sm:pt-8 lg:col-start-1 lg:row-start-1 lg:pt-0'>
+          <div className='mdx post-body prose dark:prose-invert' lang={lang}>
+            {/* eslint-disable-next-line react-hooks/static-components -- MDX is compiled once per post. */}
+            <Component components={MDXComponents} />
           </div>
 
-          <aside className='py-4'>
-            <div className='sticky top-36'>
-              <TableOfContents
-                toc={toc}
-                minLevel={minLevel}
-                activeSection={activeSection}
-              />
+          {postNavigation}
+          <Comment />
+          <div className='mt-6 flex flex-wrap items-center justify-between gap-x-2.5 text-sm text-zinc-700 sm:text-base dark:text-zinc-300'>
+            <UnstyledLink href='/blog' className={link}>
+              <ArrowLeft className='size-5' aria-hidden='true' />
+              All posts
+            </UnstyledLink>
+            <UnstyledLink className={link} href={`${repo}/blob/${source}`}>
+              Edit on GitHub
+            </UnstyledLink>
+            <div className='lg:hidden'>
+              <BackToTop />
             </div>
-          </aside>
-        </section>
-
-        <figure className='mt-12'>
-          <Comment key={frontmatter.slug} />
-        </figure>
-
-        <div className='mt-8 flex flex-col items-start gap-4 md:flex-row-reverse md:justify-between'>
-          <CustomLink href={GITHUB_EDIT_LINK}>Edit this on GitHub</CustomLink>
-          <CustomLink href='/blog'>← Back to blog</CustomLink>
+          </div>
         </div>
       </div>
-    </section>
+    </article>
   );
 };
 

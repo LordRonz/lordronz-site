@@ -1,12 +1,10 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { ChevronDown, List } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
 
 import TOCLink from '@/components/links/TOCLink';
+import type { PostHeading } from '@/types/frontmatters';
 
-export type HeadingScrollSpy = {
-  id: string;
-  level: number;
-  text: string;
-}[];
+export type HeadingScrollSpy = PostHeading[];
 
 type TableOfContentsProps = {
   toc?: HeadingScrollSpy;
@@ -14,73 +12,67 @@ type TableOfContentsProps = {
   minLevel: number;
 };
 
-export const TableOfContents = ({
+const TableOfContents = ({
   toc,
   activeSection,
   minLevel,
 }: TableOfContentsProps) => {
-  //#region  //*=========== Scroll into view ===========
-  const lastPosition = useRef<number>(0);
+  const [open, setOpen] = useState(false);
+  const list = useRef<HTMLDivElement>(null);
+  const id = useId();
 
   useEffect(() => {
-    const container = document.getElementById('toc-container');
-    const activeLink = document.getElementById(`link-${activeSection}`);
-
-    if (container && activeLink) {
-      // Get container properties
-      const cTop = container.scrollTop;
-      const cBottom = cTop + container.clientHeight;
-
-      // Get activeLink properties
-      const lTop = activeLink.offsetTop - container.offsetTop;
-      const lBottom = lTop + activeLink.clientHeight;
-
-      // Check if in view
-      const isTotal = lTop >= cTop && lBottom <= cBottom;
-
-      const isScrollingUp = lastPosition.current > window.scrollY;
-      lastPosition.current = window.scrollY;
-
-      if (!isTotal) {
-        // Scroll by the whole clientHeight
-        const offset = 25;
-        const top = isScrollingUp
-          ? lTop - container.clientHeight + offset
-          : lTop - offset;
-
-        container.scrollTo({ top, behavior: 'smooth' });
-      }
+    const container = list.current;
+    const current = container?.querySelector<HTMLElement>('[aria-current]');
+    if (!container || !current || !container.clientHeight) return;
+    const top = current.offsetTop;
+    const bottom = top + current.offsetHeight;
+    if (top < container.scrollTop) container.scrollTop = top;
+    else if (bottom > container.scrollTop + container.clientHeight) {
+      container.scrollTop = bottom - container.clientHeight;
     }
-  }, [activeSection]);
-  //#endregion  //*======== Scroll into view ===========
-
-  const memoizedTOCLinks = useMemo(
-    () =>
-      toc?.map(({ id, level, text }) => (
-        <TOCLink
-          id={id}
-          key={id}
-          activeSection={activeSection}
-          level={level}
-          minLevel={minLevel}
-          text={text}
-        />
-      )),
-    [toc, activeSection, minLevel],
-  );
+  }, [activeSection, open]);
 
   return (
-    <div
-      id='toc-container'
-      className='hidden max-h-[calc(100vh-9rem-113px)] overflow-auto pb-4 lg:block'
+    <nav
+      aria-label='Contents'
+      className='col-span-full row-start-1 grid grid-cols-subgrid lg:block'
     >
-      <h3 className='text-gray-900 md:text-xl dark:text-gray-100'>
-        Table of Contents
-      </h3>
-      <div className='mt-4 flex flex-col space-y-2 text-sm'>
-        {memoizedTOCLinks}
+      <h2 className='hidden text-2xl leading-tight font-bold text-dark lg:block dark:text-light'>
+        Contents
+      </h2>
+      <button
+        type='button'
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className='inline-flex min-h-11 cursor-pointer items-center gap-2 justify-self-start rounded-xs font-medium focus-visible:outline-2 focus-visible:outline-primary-300 lg:hidden'
+      >
+        <List aria-hidden='true' className='size-5' />
+        Contents
+        <ChevronDown
+          aria-hidden='true'
+          className={`size-4 ${open ? 'rotate-180' : ''}`}
+        />
+      </button>
+      <div
+        id={id}
+        ref={list}
+        className={`relative col-span-full mb-3 max-h-[55dvh] overflow-y-auto lg:mt-4 lg:mb-0 lg:block lg:max-h-[calc(100dvh-17rem)] ${open ? 'block' : 'hidden'}`}
+      >
+        {toc?.map(({ id, level, text }) => (
+          <TOCLink
+            key={id}
+            id={id}
+            text={text}
+            level={level}
+            minLevel={minLevel}
+            activeSection={activeSection}
+            onSelect={() => setOpen(false)}
+          />
+        ))}
       </div>
-    </div>
+    </nav>
   );
 };
 

@@ -1,5 +1,7 @@
 import { readdir, readFile } from 'fs/promises';
 import matter from 'gray-matter';
+import type { Element, Root } from 'hast';
+import { toString } from 'hast-util-to-string';
 import { bundleMDX } from 'mdx-bundler';
 import { join } from 'path';
 import readingTime from 'reading-time';
@@ -13,6 +15,7 @@ import type {
   ContentType,
   Frontmatter,
   PickFrontmatter,
+  PostHeading,
 } from '@/types/frontmatters';
 
 export const getFiles = async (type: ContentType, subfolders = '') =>
@@ -29,6 +32,25 @@ export const getFileBySlug = async (type: ContentType, slug: string) => {
         'utf8',
       );
 
+  const headings: PostHeading[] = [];
+  const collectHeadings = () => (tree: Root) => {
+    if (type !== 'blog') return;
+    const sections = tree.children.filter(
+      (node): node is Element =>
+        node.type === 'element' && /^h[1-6]$/.test(node.tagName),
+    );
+    // Some older posts start their sections at h1. Reserve it for the title.
+    const shift = sections.some((node) => node.tagName === 'h1') ? 1 : 0;
+    for (const section of sections) {
+      const level = Number(section.tagName[1]);
+      section.tagName = `h${Math.min(6, level + shift)}`;
+      const { id } = section.properties;
+      if (level <= 3 && typeof id === 'string') {
+        headings.push({ id, level, text: toString(section) });
+      }
+    }
+  };
+
   const { code, frontmatter } = await bundleMDX({
     source,
     mdxOptions(options) {
@@ -36,20 +58,19 @@ export const getFileBySlug = async (type: ContentType, slug: string) => {
       options.rehypePlugins = [
         ...(options?.rehypePlugins ?? []),
         rehypeSlug,
-        // [rehypePrism, { showLineNumbers: true }],
+        collectHeadings,
         () =>
           rehypePrettyCode({
             theme: {
               dark: 'one-dark-pro',
-              light: 'material-theme',
+              light: 'github-light',
             },
           }),
         [
           rehypeAutolinkHeadings,
           {
-            properties: {
-              className: ['hash-anchor'],
-            },
+            behavior: 'wrap',
+            properties: { className: ['hash-anchor'] },
           },
         ],
       ];
@@ -59,6 +80,7 @@ export const getFileBySlug = async (type: ContentType, slug: string) => {
 
   return {
     code,
+    headings,
     frontmatter: {
       wordCount: source.split(/\s+/gu).length,
       readingTime: readingTime(source),

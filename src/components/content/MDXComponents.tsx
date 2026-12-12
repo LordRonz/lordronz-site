@@ -1,30 +1,25 @@
 import 'react-lite-youtube-embed/dist/LiteYouTubeEmbed.css';
 import '@/styles/mdx.css';
-import '@/styles/gruvbox.css';
 
+import dynamic from 'next/dynamic';
 import Image from 'next/image';
-import LiteYouTubeEmbed from 'react-lite-youtube-embed';
 
-import GitHubCard from '@/components/content/card/GitHubCard';
-import GitHubEmbed from '@/components/content/card/GitHubEmbed';
-import CustomCode, { Pre } from '@/components/content/CustomCode';
+import { Pre } from '@/components/content/CustomCode';
 import SplitImage, { Split } from '@/components/content/SplitImage';
 import CloudinaryImg from '@/components/images/CloudinaryImg';
 import CustomLink from '@/components/links/CustomLink';
-import TechIcons from '@/components/TechIcons';
 
 const MDXComponents = {
   a: CustomLink,
   Image,
   pre: Pre,
-  code: CustomCode,
   CloudinaryImg,
-  LiteYouTubeEmbed,
+  LiteYouTubeEmbed: dynamic(() => import('react-lite-youtube-embed')),
   SplitImage,
   Split,
-  TechIcons,
-  GitHubCard,
-  GitHubEmbed,
+  TechIcons: dynamic(() => import('@/components/TechIcons')),
+  GitHubCard: dynamic(() => import('@/components/content/card/GitHubCard')),
+  GitHubEmbed: dynamic(() => import('@/components/content/card/GitHubEmbed')),
 };
 
 export default MDXComponents;

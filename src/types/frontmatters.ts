@@ -28,6 +28,12 @@ export type BlogType = {
   frontmatter: BlogFrontmatter;
 };
 
+export type PostHeading = {
+  id: string;
+  level: number;
+  text: string;
+};
+
 export type LibraryFrontmatter = {
   slug: string;
   title: string;
