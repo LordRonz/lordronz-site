@@ -236,47 +236,97 @@
   --font-primary: ui-sans-serif, system-ui, sans-serif;
 }
 
+html:has(.mobile-navigation:popover-open) {
+  overflow: hidden;
+}
+
 .mobile-navigation-drawer {
-  opacity: 0;
-  transform: translateX(-100%);
-  transition:
-    opacity 300ms ease-out,
-    transform 300ms cubic-bezier(0.23, 1, 0.32, 1),
-    overlay 300ms allow-discrete,
-    display 300ms allow-discrete;
+  padding-block: env(safe-area-inset-top) env(safe-area-inset-bottom);
 }
 
-.mobile-navigation-drawer:popover-open {
-  opacity: 1;
-  transform: translateX(0);
+.mobile-navigation-drawer ul {
+  padding-top: min(7dvh, 4rem);
 }
 
-.mobile-navigation-drawer::backdrop {
-  background: transparent;
-  transition:
-    background-color 300ms ease-out,
-    overlay 300ms allow-discrete,
-    display 300ms allow-discrete;
+.mobile-navigation-drawer li a {
+  min-height: clamp(3.25rem, 10dvh, 5.5rem);
+  font-size: clamp(1.625rem, 8.75vw, 2.125rem);
 }
 
-.mobile-navigation-drawer:popover-open::backdrop {
-  background: rgb(0 0 0 / 50%);
+.mobile-navigation-drawer [aria-current] span::after {
+  display: inline-block;
+  width: 0.5em;
+  height: 0.1em;
+  margin-left: 0.12em;
+  background: currentcolor;
+  content: '';
 }
 
-@starting-style {
-  .mobile-navigation-drawer:popover-open {
+.mobile-navigation-tools::before {
+  display: block;
+  height: 5rem;
+  background: url('../assets/images/nav-cat.avif') right bottom / 6rem auto
+    no-repeat;
+  content: '';
+}
+
+.mobile-navigation-tools > div {
+  padding-block: 1rem;
+}
+
+@media (height < 30rem) {
+  .mobile-navigation-drawer ul {
+    padding-top: 0;
+  }
+
+  .mobile-navigation-tools::before {
+    display: none;
+  }
+
+  .mobile-navigation-drawer li a {
+    min-height: 3rem;
+    font-size: 1.5rem;
+  }
+
+  .mobile-navigation-tools > div {
+    padding-block: 0.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mobile-navigation {
+    transition:
+      overlay 180ms allow-discrete,
+      display 180ms allow-discrete;
+  }
+
+  .mobile-navigation > button {
+    transition: opacity 180ms ease-out;
+  }
+
+  .mobile-navigation-drawer {
+    transition: transform 180ms ease-in;
+  }
+
+  .mobile-navigation:popover-open .mobile-navigation-drawer {
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .mobile-navigation:not(:popover-open) > button {
     opacity: 0;
-    transform: translateX(-100%);
   }
 
-  .mobile-navigation-drawer:popover-open::backdrop {
-    background: transparent;
+  .mobile-navigation:not(:popover-open) .mobile-navigation-drawer {
+    transform: translateX(100%);
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .mobile-navigation-drawer,
-  .mobile-navigation-drawer::backdrop {
-    transition: none;
+  @starting-style {
+    .mobile-navigation > button {
+      opacity: 0;
+    }
+
+    .mobile-navigation-drawer {
+      transform: translateX(100%);
+    }
   }
 }

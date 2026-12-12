@@ -12,7 +12,7 @@ describe('Header', () => {
 
     fireEvent.scroll(window, { target: { scrollY: 500 } });
 
-    const logo = screen.getByText('@lordronz');
+    const logo = screen.getByRole('link', { name: /@lordronz/ });
 
     expect(logo).toBeInTheDocument();
   });
@@ -28,7 +28,7 @@ describe('Header', () => {
 
     fireEvent.scroll(window, { target: { scrollY: 500 } });
 
-    const logo = screen.getByText('@lordronz');
+    const logo = screen.getByRole('link', { name: /@lordronz/ });
 
     expect(logo).toBeInTheDocument();
   });
@@ -77,7 +77,7 @@ describe('Header', () => {
     );
 
     const closeSidebarButton = screen.getByRole('button', {
-      name: /Close sidebar button/i,
+      name: /Close navigation menu/i,
       hidden: true,
     });
 

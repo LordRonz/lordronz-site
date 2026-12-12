@@ -49,7 +49,7 @@ const Header = ({ ...rest }: React.ComponentPropsWithoutRef<'header'>) => (
           className='-mr-2 inline-flex size-11 cursor-pointer items-center justify-center rounded-full hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-primary-300 md:hidden dark:hover:bg-white/10'
           popoverTarget='drawer-navigation'
         >
-          <Menu aria-hidden='true' />
+          <Menu aria-hidden='true' strokeWidth={1.75} />
         </button>
       </div>
     </nav>

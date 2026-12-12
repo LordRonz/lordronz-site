@@ -20,6 +20,19 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByText('412 views')).toBeVisible();
 });
 
+test('marks Blog as the current section on an article', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Open navigation menu' }).click();
+  const menu = page.getByRole('navigation', { name: 'Mobile' });
+  await expect(menu.getByRole('link', { name: 'Blog' })).toHaveAttribute(
+    'aria-current',
+    'location',
+  );
+  await expect(menu.locator('[aria-current]')).toHaveCount(1);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(menu).toBeHidden();
+});
+
 test('navigates the article and its translation on a phone', async ({
   page,
 }) => {
