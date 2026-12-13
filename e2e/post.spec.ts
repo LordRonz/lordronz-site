@@ -68,6 +68,35 @@ test('navigates the article and its translation on a phone', async ({
   ).toHaveAttribute('href', /^\/blog\/id-/);
 });
 
+test('wraps long inline code on a phone and keeps wide code blocks scrollable', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/blog/react-native-ios-notification');
+  const inline = page.locator('strong code').filter({
+    hasText: 'OneSignalExtension.didReceiveNotificationExtensionRequest',
+  });
+
+  // An inline wrapper can override the wrapping inherited from the article.
+  await inline.evaluate((code) => {
+    const wrapper = code.parentElement!;
+    wrapper.style.overflowWrap = 'normal';
+    wrapper.style.whiteSpace = 'nowrap';
+  });
+  expect(
+    await inline.evaluate((code) => code.getClientRects().length),
+  ).toBeGreaterThan(1);
+  expect(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+  ).toBeLessThanOrEqual(320);
+
+  const block = page.locator('pre').first();
+  await expect(block).toHaveCSS('overflow-x', 'auto');
+  expect(await block.evaluate((pre) => pre.scrollWidth > pre.clientWidth)).toBe(
+    true,
+  );
+});
+
 test('keeps Contents within reach while reading a long post on a phone', async ({
   page,
 }) => {
