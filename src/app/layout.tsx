@@ -36,7 +36,10 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       <body className='bg-light tracking-wide text-dark transition-colors duration-300 selection:bg-[rgb(var(--tw-clr-primary-300)/30%)] motion-reduce:transition-none dark:bg-dark dark:text-light'>
         <div className='flex min-h-svh flex-col justify-between'>
           <Header />
-          <main id='content' className='has-[#blog-index]:grow'>
+          <main
+            id='content'
+            className='has-[#blog-index]:grow has-[#projects-index]:grow'
+          >
             {children}
           </main>
           <Footer />

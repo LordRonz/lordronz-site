@@ -6,7 +6,8 @@ import { generateSeoMetadata } from '@/lib/generateSeoMetadata';
 export const generateMetadata = (): Metadata => {
   return generateSeoMetadata({
     templateTitle: 'Projects',
-    description: "List of aaron's projects",
+    description:
+      'Developer tools, React Native libraries, web apps, bots, and APIs built by Aaron Christopher.',
   });
 };
 
