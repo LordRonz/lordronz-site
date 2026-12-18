@@ -31,13 +31,12 @@ const Button = ({
     <button
       type='button'
       disabled={disabled}
-      aria-label={rest['aria-label'] ?? 'A custom button'}
       className={clsxm(
         'inline-flex items-center rounded-sm px-4 py-2 font-semibold',
         'focus:outline-hidden focus-visible:ring-3 focus-visible:ring-primary-500',
         'shadow-xs',
         !disabled
-          ? 'animate-shadow scale-100 transform-gpu transition duration-300 hover:scale-[1.03] active:scale-[0.97]'
+          ? 'cursor-pointer motion-safe:animate-shadow motion-safe:transition motion-safe:duration-150 motion-safe:hover:scale-[1.03] motion-safe:active:scale-[0.97]'
           : '',
         [
           variant === 'primary' && [
@@ -91,7 +90,7 @@ const Button = ({
             },
           )}
         >
-          <ImSpinner2 className='animate-spin' />
+          <ImSpinner2 aria-hidden='true' className='motion-safe:animate-spin' />
         </div>
       )}
       {children}

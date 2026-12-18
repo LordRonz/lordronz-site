@@ -5,8 +5,9 @@ import { generateSeoMetadata } from '@/lib/generateSeoMetadata';
 
 export const generateMetadata = (): Metadata => {
   return generateSeoMetadata({
-    templateTitle: 'Components by Aaron',
-    description: 'Component Collections By Aaron Christopher',
+    templateTitle: 'Components',
+    description:
+      'Try the buttons and links used on my site in light and dark mode.',
   });
 };
 

@@ -1,87 +1,104 @@
 export type XO = 'X' | 'O' | '';
-
 export type Board = [[XO, XO, XO], [XO, XO, XO], [XO, XO, XO]];
-
-export type Coordinate = {
-  x: number;
-  y: number;
-};
+export type Coordinate = readonly [number, number];
 
 export type TTT = {
   board: Board;
-  lastPlay?: XO;
-  winner?: XO;
+  lastPlay?: Exclude<XO, ''>;
+  winner?: Exclude<XO, ''>;
+  winningLine?: Coordinate[];
   draw?: boolean;
 };
 
-export const isBoardFull = (x: Board) => x.every((y) => y.every((z) => z));
+const lines: Coordinate[][] = [
+  [
+    [0, 0],
+    [0, 1],
+    [0, 2],
+  ],
+  [
+    [1, 0],
+    [1, 1],
+    [1, 2],
+  ],
+  [
+    [2, 0],
+    [2, 1],
+    [2, 2],
+  ],
+  [
+    [0, 0],
+    [1, 0],
+    [2, 0],
+  ],
+  [
+    [0, 1],
+    [1, 1],
+    [2, 1],
+  ],
+  [
+    [0, 2],
+    [1, 2],
+    [2, 2],
+  ],
+  [
+    [0, 0],
+    [1, 1],
+    [2, 2],
+  ],
+  [
+    [0, 2],
+    [1, 1],
+    [2, 0],
+  ],
+];
+
+export const isBoardFull = (board: Board) =>
+  board.every((row) => row.every(Boolean));
 
 export const newBoard = (): Board =>
-  [...Array(3)].map(() => Array(3).fill('')) as Board;
+  Array.from({ length: 3 }, () => Array<XO>(3).fill('')) as Board;
 
-export const newTtt = (): TTT => ({
-  board: newBoard(),
-});
+export const newTtt = (): TTT => ({ board: newBoard() });
 
-export const getWinner = (x: Board) => {
-  const winners = new Set<XO>();
+export const getWinningLine = (board: Board): Coordinate[] | undefined =>
+  lines.find(([first, ...rest]) => {
+    const mark = board[first[0]][first[1]];
+    return (
+      Boolean(mark) && rest.every(([row, col]) => board[row][col] === mark)
+    );
+  });
 
-  for (let i = 0; i < 3; ++i) {
-    if (x[0][i] && new Set([x[0][i], x[1][i], x[2][i]]).size === 1) {
-      winners.add(x[0][i]);
-    }
-  }
-
-  for (let i = 0; i < 3; ++i) {
-    if (x[i][0] && new Set(x[i]).size === 1) {
-      winners.add(x[i][0]);
-    }
-  }
-
-  if (
-    x[1][1] &&
-    (new Set([x[0][0], x[1][1], x[2][2]]).size === 1 ||
-      new Set([x[0][2], x[1][1], x[2][0]]).size === 1)
-  ) {
-    winners.add(x[1][1]);
-  }
-
-  if (!winners.size) {
-    // completion check
-
-    return isBoardFull(x) ? 'DRAW' : 'INCOMPLETE';
-  }
-
-  return winners.values().next().value as Exclude<XO, undefined>;
+export const getWinner = (board: Board) => {
+  const line = getWinningLine(board);
+  return line
+    ? board[line[0][0]][line[0][1]]
+    : isBoardFull(board)
+      ? 'DRAW'
+      : 'INCOMPLETE';
 };
 
-export const insertPlay = (x: TTT, c: [number, number]) => {
-  if (x.board[c[0]][c[1]] || c[0] > 2 || c[1] > 2) return x;
+export const insertPlay = (game: TTT, [row, col]: Coordinate): TTT => {
+  if (
+    row < 0 ||
+    row > 2 ||
+    col < 0 ||
+    col > 2 ||
+    game.board[row][col] ||
+    game.winner ||
+    game.draw
+  )
+    return game;
 
-  const winner = getWinner(x.board);
-  if (['X', 'O', 'DRAW'].includes(winner.toUpperCase())) {
-    if (winner === 'DRAW') {
-      x.draw = true;
-      return x;
-    } else if (winner !== 'INCOMPLETE') {
-      x.winner = winner;
-      return x;
-    }
-  }
+  const player = game.lastPlay === 'X' ? 'O' : 'X';
+  const board = game.board.map((cells) => [...cells]) as Board;
+  board[row][col] = player;
+  const winningLine = getWinningLine(board);
 
-  x.lastPlay = x.lastPlay === 'X' ? 'O' : 'X';
-  x.board[c[0]][c[1]] = x.lastPlay;
-
-  const postWinner = getWinner(x.board);
-  if (['X', 'O', 'DRAW'].includes(postWinner.toUpperCase())) {
-    if (postWinner === 'DRAW') {
-      x.draw = true;
-      return x;
-    } else if (postWinner !== 'INCOMPLETE') {
-      x.winner = postWinner;
-      return x;
-    }
-  }
-
-  return x;
+  return {
+    board,
+    lastPlay: player,
+    ...(winningLine ? { winner: player, winningLine } : {}),
+    ...(!winningLine && isBoardFull(board) ? { draw: true } : {}),
+  };
 };

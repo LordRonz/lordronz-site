@@ -51,6 +51,10 @@
 }
 
 @layer components {
+  .playground-action {
+    @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 text-lg font-semibold tracking-normal text-white hover:bg-primary-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-300 disabled:cursor-wait disabled:opacity-80 motion-safe:transition motion-safe:active:scale-[0.98] dark:bg-coral dark:text-dark dark:hover:bg-rose-300;
+  }
+
   .tech-stack details {
     @apply border-b border-zinc-200 dark:border-zinc-800;
   }
@@ -304,6 +308,24 @@ html:has(.mobile-navigation:popover-open) {
   margin-left: 0.12em;
   background: currentcolor;
   content: '';
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .ttt-mark {
+    animation: ttt-pop 180ms cubic-bezier(0.2, 0.8, 0.3, 1) both;
+  }
+
+  @keyframes ttt-pop {
+    from {
+      opacity: 0.4;
+      transform: scale(0.65);
+    }
+
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 }
 
 .mobile-navigation-tools::before {

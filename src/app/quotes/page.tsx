@@ -13,11 +13,11 @@ export const generateMetadata = (): Metadata => {
 const Page = async ({
   searchParams,
 }: {
-  params: Promise<{ templateId: string }>;
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }) => {
   const { tag } = await searchParams;
-  return <QuotesPage tagParam={typeof tag === 'string' ? tag : undefined} />;
+  const tagParam = typeof tag === 'string' ? tag : undefined;
+  return <QuotesPage key={tagParam} tagParam={tagParam} />;
 };
 
 export default Page;
