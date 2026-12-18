@@ -26,6 +26,7 @@ const Header = ({ ...rest }: React.ComponentPropsWithoutRef<'header'>) => (
     >
       <Link
         href='/'
+        transitionTypes={['navigation']}
         prefetch={false}
         aria-label='@lordronz – Aaron Christopher, home'
         className='group mr-auto inline-flex min-h-11 items-center rounded-xs focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary-300'

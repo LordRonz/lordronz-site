@@ -1,6 +1,7 @@
 import '@/styles/globals.css';
 
 import type { Viewport } from 'next';
+import { ViewTransition } from 'react';
 
 import Footer from '@/components/layout/Footer';
 import Header from '@/components/layout/Header/Header';
@@ -18,7 +19,8 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <html
       lang='en'
-      className='scroll-smooth font-primary'
+      className='font-primary motion-safe:scroll-smooth'
+      data-scroll-behavior='smooth'
       suppressHydrationWarning
     >
       <head>
@@ -36,12 +38,17 @@ const RootLayout = ({ children }: { children: React.ReactNode }) => {
       <body className='bg-light tracking-wide text-dark transition-colors duration-300 selection:bg-[rgb(var(--tw-clr-primary-300)/30%)] motion-reduce:transition-none dark:bg-dark dark:text-light'>
         <div className='flex min-h-svh flex-col justify-between'>
           <Header />
-          <main
-            id='content'
-            className='has-[#blog-index]:grow has-[#projects-index]:grow'
+          <ViewTransition
+            default='none'
+            update={{ navigation: 'page', default: 'none' }}
           >
-            {children}
-          </main>
+            <main
+              id='content'
+              className='has-[#blog-index]:grow has-[#projects-index]:grow'
+            >
+              {children}
+            </main>
+          </ViewTransition>
           <Footer />
         </div>
       </body>

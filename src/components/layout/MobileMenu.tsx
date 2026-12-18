@@ -75,6 +75,7 @@ export const MobileMenu = ({ links }: MobileMenuProps) => {
                 <li key={href}>
                   <UnstyledLink
                     href={href}
+                    nextLinkProps={{ transitionTypes: ['navigation'] }}
                     onClick={close}
                     aria-current={current}
                     className={`${linkStyles} group justify-between leading-tight font-bold tracking-[-0.028em]`}
@@ -96,6 +97,7 @@ export const MobileMenu = ({ links }: MobileMenuProps) => {
             <div className='flex items-center justify-between border-t border-zinc-300 dark:border-zinc-700'>
               <UnstyledLink
                 href='/cv'
+                nextLinkProps={{ transitionTypes: ['navigation'] }}
                 onClick={close}
                 aria-current={currentSection(pathname, '/cv')}
                 className={`${linkStyles} min-h-11 text-base font-semibold tracking-tight`}
