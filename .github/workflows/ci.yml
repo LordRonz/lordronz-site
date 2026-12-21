@@ -17,7 +17,7 @@ jobs:
         with:
           bun-version: 'latest'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         name: Setup Bun cache
         with:
           path: ~/.bun/install/cache
@@ -43,7 +43,7 @@ jobs:
         with:
           bun-version: 'latest'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         name: Setup Bun cache
         with:
           path: ~/.bun/install/cache
@@ -68,7 +68,7 @@ jobs:
         with:
           bun-version: 'latest'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         name: Setup Bun cache
         with:
           path: ~/.bun/install/cache
@@ -93,7 +93,7 @@ jobs:
         with:
           bun-version: 'latest'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         name: Setup Bun cache
         with:
           path: ~/.bun/install/cache
@@ -118,7 +118,7 @@ jobs:
         with:
           bun-version: 'latest'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         name: Setup Bun cache
         with:
           path: ~/.bun/install/cache
@@ -144,7 +144,7 @@ jobs:
         with:
           bun-version: 'latest'
 
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         name: Setup Bun cache
         with:
           path: ~/.bun/install/cache
