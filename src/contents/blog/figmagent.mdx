@@ -1,0 +1,237 @@
+---
+title: 'Figma plugin for better AI-driven development'
+publishedAt: '2026-11-10'
+description:
+  "I didn't wanna export 10 SVGs one by one, so I built Figmagent to give Claude
+  the Figma layout, screenshot, and assets in one zip file."
+banner: 'daniel-stiel-kiNCuffLmLg-unsplash'
+tags: 'figma,plugin,typescript'
+---
+
+## Introduction
+
+Figma is still widely used by designers to communicate their design to
+developers, and I am on this train. Every day, whenever there's a new
+implementation or an update to a mobile app's design, a Figma link is given to
+me. In this AI age, tho, doing the Figma manually is kinda tedious. And we can
+do this nicely via tools like MCP so that your Claude can see and understand the
+design and actually implement it. But this MCP method sometimes has some
+drawbacks, like getting rate-limited and all things like that. I, being a lazy
+dev myself, don't fw this.
+
+There are some plugins that can export Figma nodes to some text that can be
+understood by AI as context. But they are kinda bad and slow for big nodes. I
+decided to build this myself, with the help of AI, of course. I made some
+constraints. This new plugin should export a new format, and it should be as
+compact as possible but still understandable to AI. After some iterations, I
+basically finished the MVP and was able to copy and paste the context for the
+AI.
+
+Copying and pasting sure works, but what about the assets, tho? Sure, we can map
+the elements' styles and all, but if we only reference the assets, that means we
+must export the assets one by one. Would be nice if I could just download all
+the needed assets in one zip file, or so I think.
+
+## From a Figma frame to a ZIP
+
+Below, you can see the screenshot of the Figmagent main control. There are
+several buttons. Copy for AI basically copies the context to your clipboard
+directly. Copy JSON will just copy the JSON version of it instead of the FIGM
+format. But I think I've never used it outside of testing. FIGM is the superior
+version, after all. Download Handoff is my favorite feature. It will just
+directly download all necessary context for you to give the AI. It will download
+assets, the context text, and all the things the AI will need. It's basically
+the fastest way to get the Figma context without the MCP.
+
+<CloudinaryImg
+  mdx
+  publicId='lordronz-site/blog/figmagent-copy-for-ai_dv47zv'
+  alt='Figmagent with the sample Payment card selected. Copy for AI has saved a baseline, and Download handoff is available.'
+  width={400}
+  height={367}
+/>
+
+This is the inside of the Download handoff archive. It's pretty neat, isn't it?
+It includes the screenshot of the element too!
+
+```text
+design.figm
+assets/
+├── payment-card-reference.png
+└── card-logo.svg
+```
+
+You can also download each of the assets one by one if you want to. Many
+possibilities here in this delightful plugin.
+
+<CloudinaryImg
+  mdx
+  publicId='lordronz-site/blog/figmagent-companion-assets_vybajk'
+  alt='The Companion assets panel lists payment-card-reference.png as a screenshot and card-logo.svg as a vector, each with its own download.'
+  width={444}
+  height={165}
+/>
+
+## Inside design.figm
+
+Now let's talk about this FIGM format. FIGM stands for Figma Implementation
+Graph Markup. Pretty fancy name for a text file lol. If you open the
+`design.figm` from the zip file above, the first few lines will look like this.
+
+```text
+FIGM/1 units=px
+source document="Checkout" page="Mobile"
+FRAME "Payment card" id="12:4" size=343x188 itemSpacing=16 layoutMode="VERTICAL" padding=24 fill=#FFFFFF cornerRadius=16
+  TEXT "Title" id="12:5" size=295x24 position=24,24 fill=#1E1E1E text="Payment method" font="Inter"/600/20 lineHeight=24 bindings={"fills":["$Text/Primary"]}
+```
+
+You can kinda tell how to implement the card just by reading this, right? The
+`TEXT` is indented because it's a child of the `FRAME`. If I were to implement
+this in React Native, I'd just put `padding: 24` and `gap: 16` on the `View`
+wrapping the title and the logo.
+
+You might be thinking, "Can't Claude just see that from the screenshot?" Sure,
+but what if I change the language of the app and now the title takes up 2 lines?
+Should the logo stay where it is or move down with the title? With
+`layoutMode="VERTICAL"` and `itemSpacing=16`, we know the designer wants the
+logo to follow the title and keep that 16px gap.
+
+So why bother making my own format when I can just minify the JSON? Well, even
+after minifying it, I still have
+`"paddingTop":24,"paddingRight":24,"paddingBottom":24,"paddingLeft":24`. Bro,
+it's just `padding=24`. Now imagine how many times you have to repeat this for a
+whole screen.
+
+I do want to keep some seemingly redundant stuff, tho. Take a look at the text
+color. If I already have `#1E1E1E` there, why do I still need `$Text/Primary`?
+Well, if I have the same variable in my app's theme, I'd want Claude to use it.
+I don't wanna find out that Claude hardcoded a bunch of colors the moment I turn
+on dark mode.
+
+So how much did I actually save? I took a sample payment card with 4 nodes and
+duplicated it to get 5 cards. The minified JSON took 3,232 tokens. The whole
+thing you get from Copy for AI, including the instructions, took 1,936 tokens.
+That's **40.1% fewer tokens** for this particular test, counted using
+`o200k_base`.
+
+Getting Claude to read less is nice and all, but how long do I have to wait just
+to copy the damn thing?
+
+## Where the 21 seconds went
+
+21 seconds lol. I tried Copy for AI on an actual frame with 127 layers and 27
+assets in Figma desktop. It took 21,446ms just to prepare the context. Mind you,
+one of the reasons I made this plugin in the first place was because the other
+plugins were slow.
+
+So how much of that time did I spend converting the whole thing to my fancy FIGM
+format? **70ms**.
+
+<CloudinaryImg
+  mdx
+  publicId='lordronz-site/blog/figmagent-copy-timing_ajcj8l'
+  alt='Preparing the same 127-layer frame with 27 assets took 21.446 seconds before and 3.245 seconds after the changes. The original run spent 10.566 seconds on extraction and 10.880 seconds on image formats and output refresh.'
+  width={640}
+  height={330}
+/>
+
+Turns out I spent 10,880ms figuring out the file extensions of the images and
+updating the output. More than half of the time went into this. For each image,
+I was reading the whole thing just to figure out if I should put `.png`, `.jpg`,
+etc. at the end of the filename. I haven't even clicked Download handoff yet,
+bro.
+
+So now, if you click Copy for AI, you'll see some images with a `.bin`
+extension. Kinda ugly, I know. When you actually download the zip, tho, I have
+to read the images anyway. Might as well check the file extensions then and
+update both the filenames and the references in `design.figm` in one go.
+
+What about the other 10,566ms, tho? Part of it was spent asking Figma for the
+dev resources attached to the layers. I was making the same request over and
+over again as I went through nested instances, only to get permission errors on
+this file. Turns out I could just pass `includeChildren: true` and get the dev
+resources for the whole frame in one call.
+
+With those 2 changes, preparing the same frame took **3,245ms**. I reopened the
+plugin for each run but kept the same Figma file open, so the
+[timings](https://github.com/LordRonz/figmagent/blob/main/docs/rust-wasm.md#initial-copy-for-ai)
+might vary. Still, I find it kinda funny that I spent all that effort trying to
+get Claude to read less stuff when my own plugin was reading entire images just
+to name them.
+
+## The next design update
+
+Now let's say I've finished implementing the payment card from earlier. The
+designer sends me the exact same Figma link again and tells me there's a slight
+adjustment to the spacing. Turns out the gap between the title and the logo is
+now 20px instead of 16px.
+
+Do I really have to give Claude the whole thing again just for 4px? This is
+basically why I made the Copy changes button.
+
+If you look at the first screenshot, right below all the buttons, there's this
+`Baseline b9d20780` thingy. When I clicked Copy for AI, Figmagent kept a copy of
+the design in memory. So now I can just click Copy changes, compare the current
+design with the previous one, and give Claude the diff. Pretty neat, right?
+
+So what did it copy when I changed the gap from 16 to 20?
+
+<CloudinaryImg
+  mdx
+  publicId='lordronz-site/blog/figmagent-copy-changes_zyvibq'
+  alt='After the spacing edit, Figmagent flags changed companion assets and prompts another handoff download.'
+  width={400}
+  height={240}
+/>
+
+**Nothing** lol. Notice how the baseline ID is still the same.
+
+The logo was originally at `y=64`. With the additional 4px gap, it's now at
+`y=68`. Figmagent flagged both the logo and the screenshot of the card. The logo
+itself still looks exactly the same, tho. It's the position that changed. And if
+I give Claude the new spacing but keep the old screenshot as a reference, I'm
+basically telling it to use 20px and then asking it to match a design with a
+16px gap. So in this case, Figmagent asks me to download the zip again.
+
+If the assets stay the same, Copy changes can just copy the diff. Sometimes the
+diff itself ends up being longer than the whole FIGM, in which case it just
+copies the whole thing anyway. Also, if I open a new chat and Claude doesn't
+have the previous design, I'd just give it the full context again.
+
+For this particular update, tho, by the time I'm done explaining all this to
+Claude, I could've just changed `gap: 16` to `gap: 20` myself.
+
+## What I still check by hand
+
+There's one more thing I'd check on that payment card, tho. Where the hell did
+`343` come from?
+
+Say the designer used a 375px-wide frame and gave the screen 16px of padding on
+each side. 375 - 16 - 16 = 343. If Claude puts `width: 343` on the card and I
+happen to open the app on a simulator with the same screen width, I can put the
+screenshot from Figma right beside it, and they'll look exactly the same.
+
+Now I open it on a 320px-wide screen. The card alone is already wider than the
+screen lol.
+
+To be fair to Claude, if I only selected the card, how would it know about the
+16px padding on the screen? The `padding=24` we saw earlier is for the stuff
+_inside_ the card. This is where I'd go back to Figma and check the parent
+frame. If the card is set to Fill container and the screen in my app already
+handles the padding, I can just remove the damn `width: 343`.
+
+If I just need the layout, I'd use Copy for AI on the parent frame. For a whole
+new screen with a bunch of assets, I'd download the zip. And if MCP is working
+fine that day, sure, I'd still give Claude the Figma link.
+
+One thing, tho. Figmagent runs locally, but whatever you paste into Claude still
+goes to Claude. You might wanna check what's in the zip before handing it over,
+especially if it's for work.
+
+Anyway, you can try
+[Figmagent on Figma Community](https://www.figma.com/community/plugin/1674330715933853429).
+The [source code](https://github.com/LordRonz/figmagent) is also available on
+GitHub.
+
+Remember that frame with 127 layers? There were 10 SVGs in there. I'll gladly
+fix the 4px myself if it means I don't have to export those one by one.
