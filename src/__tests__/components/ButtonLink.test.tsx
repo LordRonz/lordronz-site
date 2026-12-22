@@ -70,7 +70,9 @@ describe('ButtonLink', () => {
 
   it('handles click events', async () => {
     const user = userEvent.setup();
-    const onClick = vi.fn();
+    const onClick = vi.fn((event: React.MouseEvent<HTMLAnchorElement>) =>
+      event.preventDefault(),
+    );
     render(<ButtonLink {...mockProps} onClick={onClick} />);
 
     const button = screen.getByRole('link', { name: 'Button Text' });

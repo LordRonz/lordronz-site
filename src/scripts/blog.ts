@@ -10,7 +10,7 @@ import { matter } from 'vfile-matter';
 
 import { type BlogFrontmatter } from '@/types/frontmatters';
 
-import { normalizeBlogSlug } from './utils/file';
+import { normalizeBlogSlug, writeNewBlogFile } from './utils/file';
 import { log } from './utils/log';
 
 const program = new Command()
@@ -117,7 +117,7 @@ tags: '${tags}'
 
 #
 `;
-  await fs.promises.writeFile(filepath, content, { flag: 'wx' });
+  await writeNewBlogFile(filepath, content);
 
   log.info(`MDX Template created at ${filepath}`);
 };
