@@ -17,9 +17,11 @@ const useContentMeta = (
   useEffect(() => {
     if (runIncrement && ran.current === 0) {
       ran.current = 1;
-      incrementBlogView(slug).then((currentViews) =>
-        mutate({ result: { currentViews } }),
-      );
+      incrementBlogView(slug)
+        .then((currentViews) => mutate({ result: { currentViews } }))
+        .catch((error) =>
+          console.error('Failed to increment blog views:', error),
+        );
     }
   }, [mutate, runIncrement, slug]);
 

@@ -74,11 +74,7 @@ const findUnusedFiles = async () => {
   }
 };
 
-(async () => {
-  try {
-    await findUnusedFiles();
-  } catch (error) {
-    log.error('Error finding unused files:', error);
-    process.exit(1);
-  }
-})();
+await findUnusedFiles().catch((error) => {
+  log.error('Error finding unused files:', error);
+  process.exitCode = 1;
+});

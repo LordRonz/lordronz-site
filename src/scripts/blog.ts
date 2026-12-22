@@ -10,7 +10,7 @@ import { matter } from 'vfile-matter';
 
 import { type BlogFrontmatter } from '@/types/frontmatters';
 
-import { isFileExist } from './utils/file';
+import { normalizeBlogSlug, writeNewBlogFile } from './utils/file';
 import { log } from './utils/log';
 
 const program = new Command()
@@ -65,37 +65,35 @@ const createFile = (filepath: string) => {
   log.info('An empty file has been created');
 };
 
-async function getValidSlug(options: {
-  ls?: string | boolean;
-}): Promise<{ slug: string; filepath: string }> {
-  const askSlug = async (): Promise<{ slug: string; filepath: string }> => {
-    const slug = await input({
+const blogDirectory = path.join(__dirname, '../contents/blog');
+
+async function getValidSlug(): Promise<string> {
+  const slug = normalizeBlogSlug(
+    await input({
       message: 'Blog slug (used for file name)',
-      transformer: (v: string) =>
-        v.toLowerCase().trim().replaceAll(' ', '').replaceAll('.mdx', ''),
       required: true,
-    });
+      validate: (value) =>
+        normalizeBlogSlug(value) !== null ||
+        'Use only letters, numbers, and hyphens in the slug',
+    }),
+  );
 
-    const filepath =
-      typeof options.ls === 'string'
-        ? options.ls
-        : path.join(__dirname, '../contents/blog', slug + '.mdx');
+  if (!slug) {
+    throw new Error('Invalid blog slug');
+  }
 
-    if (await isFileExist(filepath)) {
-      log.error(`${slug} already exists, please use another slug`);
-      return askSlug(); // Retry if the slug already exists
-    }
+  const existingFiles = await fs.promises.readdir(blogDirectory);
+  if (existingFiles.includes(`${slug}.mdx`)) {
+    log.error(`${slug} already exists, please use another slug`);
+    return getValidSlug();
+  }
 
-    return { slug, filepath };
-  };
-
-  return askSlug();
+  return slug;
 }
 
 const createBlog = async () => {
-  const { filepath } = await getValidSlug(options);
-
-  createFile(filepath);
+  const slug = await getValidSlug();
+  const filepath = path.join(blogDirectory, `${slug}.mdx`);
 
   const { title, tags, banner } = {
     title: await input({
@@ -119,7 +117,7 @@ tags: '${tags}'
 
 #
 `;
-  await fs.promises.writeFile(filepath, content);
+  await writeNewBlogFile(filepath, content);
 
   log.info(`MDX Template created at ${filepath}`);
 };
@@ -129,7 +127,7 @@ if (options.ls) {
     typeof options.ls === 'string'
       ? options.ls
       : path.join(__dirname, '../contents/blog');
-  listDirContents(filepath);
+  await listDirContents(filepath);
 }
 if (options.mkdir) {
   createDir(path.resolve(__dirname, options.mkdir));
@@ -138,5 +136,8 @@ if (options.touch) {
   createFile(path.resolve(__dirname, options.touch));
 }
 if (options.blog) {
-  createBlog();
+  await createBlog().catch((error) => {
+    log.error('Error creating blog:', error);
+    process.exitCode = 1;
+  });
 }
