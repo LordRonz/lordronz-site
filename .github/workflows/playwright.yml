@@ -25,16 +25,16 @@ jobs:
             ${{ runner.os }}-bun-store-
 
       - name: Install packages
-        run: bun install
+        run: bun install --frozen-lockfile --ignore-scripts
 
       - name: Build project
         run: bun run build
 
       - name: Install Playwright Browsers
-        run: bunx playwright install --with-deps
+        run: bun run playwright install --with-deps
 
       - name: Run Playwright tests
-        run: bunx playwright test
+        run: bun run playwright test
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}

@@ -1,7 +1,8 @@
-import fs from 'fs/promises';
-
-export const isFileExist = async (path: string) =>
-  await fs
-    .access(path)
-    .then(() => true)
-    .catch(() => false);
+export const normalizeBlogSlug = (value: string): string | null => {
+  const slug = value
+    .toLowerCase()
+    .trim()
+    .replaceAll(' ', '')
+    .replace(/\.mdx$/, '');
+  return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) ? slug : null;
+};

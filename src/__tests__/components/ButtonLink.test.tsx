@@ -68,14 +68,16 @@ describe('ButtonLink', () => {
 
   // Add tests for other variants (ghost, light, dark) similarly...
 
-  it('handles click events', () => {
+  it('handles click events', async () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<ButtonLink {...mockProps} onClick={onClick} />);
 
     const button = screen.getByRole('link', { name: 'Button Text' });
 
-    user.hover(button);
+    await user.click(button);
+
+    expect(onClick).toHaveBeenCalledTimes(1);
 
     expect(button).toHaveClass('inline-flex');
   });

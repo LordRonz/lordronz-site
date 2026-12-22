@@ -82,6 +82,29 @@ describe('useContentMeta', () => {
     });
   });
 
+  it('keeps cached data when incrementing fails', async () => {
+    const error = new Error('offline');
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    mockedIncrementBlogView.mockRejectedValueOnce(error);
+
+    try {
+      const { result } = renderHook(() =>
+        useContentMeta('my-post', { runIncrement: true }),
+      );
+      await waitFor(() =>
+        expect(log).toHaveBeenCalledWith(
+          'Failed to increment blog views:',
+          error,
+        ),
+      );
+
+      expect(result.current).toEqual({ currentViews: 5 });
+      expect(mutateMock).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
+  });
+
   it('never calls the increment action when runIncrement is false (default)', async () => {
     renderHook(() => useContentMeta('my-post'));
 
