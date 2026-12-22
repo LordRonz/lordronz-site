@@ -43,6 +43,8 @@
     "stylelint:fix": "bun run stylelint --fix",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:e2e:setup": "playwright install --with-deps",
     "test:watch": "vitest",
     "test-all": "run-s test",
     "tsc": "tsc --pretty --noEmit --incremental false",
