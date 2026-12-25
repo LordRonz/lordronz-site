@@ -133,7 +133,7 @@
     "daisyui": "5.8.3",
     "esbuild": "^0.28.2",
     "eslint-plugin-simple-import-sort": "^14.0.0",
-    "glob": "^15.0.8",
+    "glob": "^15.0.9",
     "gray-matter": "^4.0.3",
     "hast-util-to-string": "^3.0.1",
     "husky": "^9.1.7",
