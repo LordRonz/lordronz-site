@@ -117,4 +117,86 @@ describe('NowPlaying', () => {
     expect(screen.getByText('New song')).toBeInTheDocument();
     expect(screen.queryByText('Old song')).not.toBeInTheDocument();
   });
+
+  it('keeps the newer song when an older request fails', async () => {
+    let rejectFirst!: (error: Error) => void;
+    vi.spyOn(globalThis, 'fetch')
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            rejectFirst = reject;
+          }),
+      )
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            isPlaying: true,
+            songUrl: 'https://example.com',
+            title: 'New song',
+            artist: 'Artist',
+          }),
+        ),
+      );
+
+    render(<NowPlaying />);
+    act(() => mockAllIsIntersecting(true));
+    await act(async () => {
+      vi.advanceTimersByTime(20000);
+    });
+    expect(screen.getByText('New song')).toBeInTheDocument();
+    await act(async () => {
+      rejectFirst(new Error('offline'));
+    });
+    expect(screen.getByText('New song')).toBeInTheDocument();
+  });
+
+  it('ignores a response after the widget leaves view', async () => {
+    let resolveRequest!: (response: Response) => void;
+    vi.spyOn(globalThis, 'fetch').mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveRequest = resolve;
+        }),
+    );
+    render(<NowPlaying />);
+    act(() => mockAllIsIntersecting(true));
+    act(() => mockAllIsIntersecting(false));
+    await act(async () => {
+      resolveRequest(
+        new Response(
+          JSON.stringify({
+            isPlaying: true,
+            songUrl: 'https://example.com',
+            title: 'Old song',
+            artist: 'Artist',
+          }),
+        ),
+      );
+    });
+    expect(screen.queryByText('Old song')).not.toBeInTheDocument();
+  });
+
+  it('shows the fallback when the latest request fails', async () => {
+    vi.spyOn(globalThis, 'fetch')
+      .mockResolvedValueOnce(
+        new Response(
+          JSON.stringify({
+            isPlaying: true,
+            songUrl: 'https://example.com',
+            title: 'Song',
+            artist: 'Artist',
+          }),
+        ),
+      )
+      .mockRejectedValueOnce(new Error('offline'));
+    render(<NowPlaying />);
+    await act(async () => {
+      mockAllIsIntersecting(true);
+    });
+    expect(screen.getByText('Song')).toBeInTheDocument();
+    await act(async () => {
+      vi.advanceTimersByTime(20000);
+    });
+    expect(screen.getByText('Not Playing')).toBeInTheDocument();
+  });
 });
