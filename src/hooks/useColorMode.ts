@@ -16,7 +16,13 @@ const getSnapshot = (): ColorMode =>
 
 const subscribe = (listener: () => void) => {
   const onStorage = (event: StorageEvent) => {
-    if (event.key !== 'theme') return;
+    if (event.key !== 'theme' && event.key !== null) return;
+    try {
+      if (event.storageArea && event.storageArea !== window.localStorage)
+        return;
+    } catch {
+      return;
+    }
     applyColorMode(event.newValue === 'light' ? 'light' : 'dark');
     listener();
   };
