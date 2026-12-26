@@ -120,7 +120,7 @@
         "vfile-matter": "^5.0.1",
         "vite-tsconfig-paths": "^6.1.1",
         "vitest": "^5.1.2",
-        "webpack": "^5.114.1",
+        "webpack": "^5.114.2",
       },
     },
   },
