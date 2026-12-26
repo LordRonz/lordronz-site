@@ -8,15 +8,15 @@ const useContentMeta = (
   slug: string,
   { runIncrement = false }: { runIncrement?: boolean } = {},
 ) => {
-  const ran = useRef(0);
+  const lastIncrementedSlug = useRef<string | null>(null);
 
   const { data: allContentMeta, mutate } = useSWR<{
     result: { currentViews: number };
   }>(`/api/content/${slug}`, fetchJson);
 
   useEffect(() => {
-    if (runIncrement && ran.current === 0) {
-      ran.current = 1;
+    if (runIncrement && lastIncrementedSlug.current !== slug) {
+      lastIncrementedSlug.current = slug;
       incrementBlogView(slug)
         .then((currentViews) => mutate({ result: { currentViews } }))
         .catch((error) =>

@@ -68,6 +68,25 @@ describe('useContentMeta', () => {
     expect(mockedIncrementBlogView).toHaveBeenCalledWith('my-post');
   });
 
+  it('increments the new post when the slug changes on the same hook instance', async () => {
+    const { rerender } = renderHook(
+      ({ slug }: { slug: string }) =>
+        useContentMeta(slug, { runIncrement: true }),
+      { initialProps: { slug: 'first-post' } },
+    );
+
+    await waitFor(() =>
+      expect(mockedIncrementBlogView).toHaveBeenCalledTimes(1),
+    );
+    rerender({ slug: 'second-post' });
+    await waitFor(() =>
+      expect(mockedIncrementBlogView).toHaveBeenCalledTimes(2),
+    );
+    expect(mockedIncrementBlogView).toHaveBeenLastCalledWith('second-post');
+    rerender({ slug: 'second-post' });
+    expect(mockedIncrementBlogView).toHaveBeenCalledTimes(2);
+  });
+
   it('increments exactly once per hook instance under React.StrictMode double effects', async () => {
     renderHook(() => useContentMeta('my-post', { runIncrement: true }), {
       wrapper: React.StrictMode,
