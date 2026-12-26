@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import { mockAllIsIntersecting } from 'react-intersection-observer/test-utils';
 import { vi } from 'vitest';
 
@@ -73,5 +73,48 @@ describe('NowPlaying', () => {
     const button = screen.getByTestId('animated-bars');
 
     expect(button).toBeInTheDocument();
+  });
+
+  it('ignores an older request that completes after a newer one', async () => {
+    let resolveFirst!: (response: Response) => void;
+    let resolveSecond!: (response: Response) => void;
+    vi.spyOn(globalThis, 'fetch')
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveFirst = resolve;
+          }),
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecond = resolve;
+          }),
+      );
+
+    render(<NowPlaying />);
+    act(() => mockAllIsIntersecting(true));
+    act(() => {
+      vi.advanceTimersByTime(20000);
+    });
+
+    const response = (title: string) =>
+      new Response(
+        JSON.stringify({
+          isPlaying: true,
+          songUrl: 'https://example.com',
+          title,
+          artist: 'Artist',
+        }),
+      );
+    await act(async () => {
+      resolveSecond(response('New song'));
+    });
+    expect(screen.getByText('New song')).toBeInTheDocument();
+    await act(async () => {
+      resolveFirst(response('Old song'));
+    });
+    expect(screen.getByText('New song')).toBeInTheDocument();
+    expect(screen.queryByText('Old song')).not.toBeInTheDocument();
   });
 });
