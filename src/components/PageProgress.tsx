@@ -14,20 +14,24 @@ const PageProgress = ({
 }: PageProgressProps) => {
   const [width, setWidth] = useState<string>('0');
 
-  const watchScrolling = () => {
-    const { scrollHeight, clientHeight, scrollTop } = document.documentElement;
-    const winScroll = document.body.scrollTop || scrollTop;
-    const winHeight = scrollHeight - clientHeight;
-    const scrolled = `${(winScroll / winHeight) * 100}%`;
-    return setWidth(winHeight > 0 ? scrolled : '0');
-  };
-
   useEffect(() => {
+    const watchScrolling = () => {
+      const { scrollHeight, clientHeight, scrollTop } =
+        document.documentElement;
+      const winScroll = document.body.scrollTop || scrollTop;
+      const winHeight = scrollHeight - clientHeight;
+      const progress = winHeight > 0 ? winScroll / winHeight : 0;
+      setWidth(`${Math.min(100, Math.max(0, progress * 100))}%`);
+    };
+
+    watchScrolling();
     window.addEventListener('scroll', watchScrolling, { passive: true });
+    window.addEventListener('resize', watchScrolling);
     return () => {
       window.removeEventListener('scroll', watchScrolling);
+      window.removeEventListener('resize', watchScrolling);
     };
-  }, [color, height]);
+  }, []);
 
   const progressStyle: React.CSSProperties = {
     marginTop: 0,

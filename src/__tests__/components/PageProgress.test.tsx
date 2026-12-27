@@ -15,6 +15,41 @@ vi.mock('next/router', () => ({
 }));
 
 describe('Render page progress', () => {
+  it('updates progress on mount, scroll, and resize', () => {
+    const root = document.documentElement;
+    const properties = ['scrollHeight', 'clientHeight', 'scrollTop'] as const;
+    const originals = properties.map((key) =>
+      Object.getOwnPropertyDescriptor(root, key),
+    );
+    const setMetric = (key: (typeof properties)[number], value: number) =>
+      Object.defineProperty(root, key, { configurable: true, value });
+
+    try {
+      setMetric('scrollHeight', 1000);
+      setMetric('clientHeight', 500);
+      setMetric('scrollTop', 250);
+      const { getByTestId, unmount } = render(
+        <PageProgress data-testid='progress' />,
+      );
+      expect(getByTestId('progress')).toHaveStyle({ width: '50%' });
+
+      setMetric('scrollTop', 500);
+      fireEvent.scroll(window);
+      expect(getByTestId('progress')).toHaveStyle({ width: '100%' });
+
+      setMetric('clientHeight', 0);
+      fireEvent.resize(window);
+      expect(getByTestId('progress')).toHaveStyle({ width: '50%' });
+      unmount();
+    } finally {
+      properties.forEach((key, index) => {
+        const original = originals[index];
+        if (original) Object.defineProperty(root, key, original);
+        else Reflect.deleteProperty(root, key);
+      });
+    }
+  });
+
   it('renders a page progress', () => {
     render(
       <div className='h-[200vh]'>
