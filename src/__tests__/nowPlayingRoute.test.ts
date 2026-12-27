@@ -68,4 +68,30 @@ describe('GET /api/now-playing', () => {
       title: 'Song',
     });
   });
+
+  it('returns track information when an album has no images', async () => {
+    mockedGetNowPlaying.mockResolvedValueOnce(
+      new Response(
+        JSON.stringify({
+          item: {
+            album: { images: [], name: 'Album' },
+            artists: [{ name: 'Artist' }],
+            external_urls: {
+              spotify: 'https://open.spotify.com/track/example',
+            },
+            name: 'Song',
+          },
+          is_playing: true,
+        }),
+      ),
+    );
+
+    expect(await (await GET()).json()).toEqual({
+      album: 'Album',
+      artist: 'Artist',
+      isPlaying: true,
+      songUrl: 'https://open.spotify.com/track/example',
+      title: 'Song',
+    });
+  });
 });
