@@ -28,17 +28,25 @@ const NowPlaying = () => {
     if (!element) return;
 
     let active = true;
+    let requestId = 0;
     let interval: ReturnType<typeof setInterval> | undefined;
     const load = () => {
+      const currentRequest = ++requestId;
       fetchJson<NowPlayingResponse>('/api/now-playing', { priority: 'low' })
-        .then((song) => active && setData(song))
-        .catch(() => active && setData({ isPlaying: false }));
+        .then((song) => active && currentRequest === requestId && setData(song))
+        .catch(
+          () =>
+            active &&
+            currentRequest === requestId &&
+            setData({ isPlaying: false }),
+        );
     };
     const observer = new IntersectionObserver(
       ([entry]) => {
         const isVisible = entry.isIntersecting && entry.intersectionRatio >= 1;
         setInView(isVisible);
         clearInterval(interval);
+        requestId++;
         if (isVisible) {
           load();
           interval = setInterval(load, 20000);
