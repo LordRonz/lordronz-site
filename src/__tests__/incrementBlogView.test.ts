@@ -67,4 +67,16 @@ describe('incrementBlogView', () => {
     expect(t.set).toHaveBeenCalledWith(fakeRef, { currentViews: 1 });
     expect(t.update).not.toHaveBeenCalled();
   });
+
+  it.each([undefined, 'unknown'])(
+    'returns 1 when an existing doc has a non-numeric view count (%s)',
+    async (currentViews) => {
+      const t = setupFakes({ exists: true, data: () => ({ currentViews }) });
+
+      expect(await incrementBlogView('older-post')).toBe(1);
+      expect(t.update).toHaveBeenCalledWith(fakeRef, {
+        currentViews: INCREMENT_SENTINEL,
+      });
+    },
+  );
 });

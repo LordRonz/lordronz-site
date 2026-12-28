@@ -12,7 +12,8 @@ export const incrementBlogView = async (slug: string) => {
 
     if (doc?.exists) {
       t.update(ref, { currentViews: FieldValue.increment(1) });
-      return (doc.data()?.currentViews + 1) as number;
+      const currentViews = doc.data()?.currentViews;
+      return typeof currentViews === 'number' ? currentViews + 1 : 1;
     } else {
       t.set(ref, { currentViews: 1 });
       return 1;
