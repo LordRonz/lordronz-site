@@ -89,7 +89,7 @@
     "shiki": "^4.6.1",
     "string-palette": "^0.0.3",
     "swr": "^2.5.1",
-    "yet-another-react-lightbox": "^3.33.2"
+    "yet-another-react-lightbox": "^3.33.3"
   },
   "devDependencies": {
     "@commander-js/extra-typings": "^15.1.0",

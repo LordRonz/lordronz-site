@@ -36,7 +36,7 @@
         "shiki": "^4.6.1",
         "string-palette": "^0.0.3",
         "swr": "^2.5.1",
-        "yet-another-react-lightbox": "^3.33.2",
+        "yet-another-react-lightbox": "^3.33.3",
       },
       "devDependencies": {
         "@commander-js/extra-typings": "^15.1.0",
@@ -3728,7 +3728,7 @@
 
     "yargs-parser": ["yargs-parser@22.0.1", "", {}, "sha512-gkUDz4TQOR0uDZku22nSnyeaCEpfoKlTKLGH1T5dpNU25rDX185GjC0y2xupfLAX0V+cxwjAoqREmh9XWqv5vQ=="],
 
-    "yet-another-react-lightbox": ["yet-another-react-lightbox@3.33.2", "", { "peerDependencies": { "@types/react": "^16 || ^17 || ^18 || ^19", "@types/react-dom": "^16 || ^17 || ^18 || ^19", "react": "^16.8.0 || ^17 || ^18 || ^19", "react-dom": "^16.8.0 || ^17 || ^18 || ^19" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-cbNhjcWfadaQXfrJh5iP9YMJFGC03Q7YIhG9OTH2hm0ZPW02fhroc5H4yHwA1Dm/pnhx7zgx+ra6dpwdRiPQYA=="],
+    "yet-another-react-lightbox": ["yet-another-react-lightbox@3.33.3", "", { "peerDependencies": { "@types/react": "^16 || ^17 || ^18 || ^19", "@types/react-dom": "^16 || ^17 || ^18 || ^19", "react": "^16.8.0 || ^17 || ^18 || ^19", "react-dom": "^16.8.0 || ^17 || ^18 || ^19" }, "optionalPeers": ["@types/react", "@types/react-dom"] }, "sha512-dqgOKXJXiLj0aJw09erW26WlVv990hXKSyP4vHCK4IuPJ1sjyCIZ15zW3obRl/zQ7QqVBfBBMePe1XovI5yHFg=="],
 
     "yn": ["yn@3.1.1", "", {}, "sha512-Ux4ygGWsu2c7isFWe8Yu1YluJmqVhxqK2cLXNQA5AcC3QfbGNpM7fu0Y8b/z16pXLnFxZYvWhd3fhBY9DLmC6Q=="],
 
