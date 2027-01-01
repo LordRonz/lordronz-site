@@ -155,7 +155,7 @@
     "rehype-prism-plus": "^2.0.2",
     "rehype-slug": "^6.0.0",
     "remark-gfm": "^4.0.1",
-    "rimraf": "^6.1.5",
+    "rimraf": "^6.1.6",
     "schema-dts": "^2.1.0",
     "serwist": "^9.6.0",
     "sort-package-json": "^4.2.1",
