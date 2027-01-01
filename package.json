@@ -98,7 +98,7 @@
     "@inquirer/prompts": "^10.0.3",
     "@jest/globals": "^30.5.2",
     "@jest/types": "^30.5.1",
-    "@netlify/plugin-nextjs": "^5.16.13",
+    "@netlify/plugin-nextjs": "^5.16.14",
     "@next/bundle-analyzer": "16.5.3",
     "@next/env": "16.5.3",
     "@playwright/test": "^1.66.1",
